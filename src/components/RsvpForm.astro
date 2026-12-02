@@ -1,5 +1,6 @@
 ---
 import { selectableGuests } from '../data/guests';
+import { DESSERTS, SAUCES } from '../data/menu';
 
 /*
   Every guest's accommodation status rides along on its <option>, so switching
@@ -85,32 +86,21 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
 
     <div class="mt-8">
       <label for="rsvp-sauce" class={labelClass}>Votre sauce</label>
-      <input
-        id="rsvp-sauce"
-        name="sauce"
-        type="text"
-        maxlength="200"
-        placeholder="Tomate, pesto, carbonara…"
-        class:list={['mt-2', fieldClass]}
-      />
-      <p class="mt-2 text-sm text-forest/60">
-        La carte des sauces n'est pas encore arrêtée : dites-nous simplement vos
-        envies, ou laissez vide si vous n'avez pas de préférence.
-      </p>
+      <select id="rsvp-sauce" name="sauce" required class:list={['mt-2', fieldClass]}>
+        <option value="" selected disabled>Choisissez…</option>
+        {SAUCES.map((sauce) => <option value={sauce}>{sauce}</option>)}
+      </select>
     </div>
 
     <div class="mt-8">
       <label for="rsvp-dessert" class={labelClass}>Votre dessert</label>
-      <input
-        id="rsvp-dessert"
-        name="dessert"
-        type="text"
-        maxlength="200"
-        class:list={['mt-2', fieldClass]}
-      />
+      <select id="rsvp-dessert" name="dessert" required class:list={['mt-2', fieldClass]}>
+        <option value="" selected disabled>Choisissez…</option>
+        {DESSERTS.map((dessert) => <option value={dessert}>{dessert}</option>)}
+      </select>
       <p class="mt-2 text-sm text-forest/60">
-        Les desserts ne sont pas encore arrêtés non plus. Une envie, une
-        allergie, un régime particulier ? C'est le moment de nous le dire.
+        Une allergie, un régime particulier ? Dites-le nous dans le mot en bas
+        de page, nous en tiendrons compte avec le traiteur.
       </p>
     </div>
 

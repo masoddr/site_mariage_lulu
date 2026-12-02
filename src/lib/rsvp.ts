@@ -6,11 +6,11 @@
  */
 
 import { findGuestByName } from '../data/guests';
+import { isDessert, isSauce } from '../data/menu';
 import type { Hebergement, HebergementChoice, Plat, RsvpPayload } from '../types';
 
-/** Upper bound on free-text fields, to keep a mail from becoming a novel. */
+/** Upper bound on the free-text message, to keep a mail from becoming a novel. */
 const MAX_MESSAGE_LENGTH = 2000;
-const MAX_SAUCE_LENGTH = 200;
 
 const PLATS: readonly Plat[] = ['pates', 'gnocchis'];
 const HEBERGEMENT_CHOICES: readonly HebergementChoice[] = ['tente', 'exterieur'];
@@ -115,14 +115,17 @@ export function validateRsvp(body: unknown): RsvpValidation {
     return fail('plat', 'Merci de choisir entre les pâtes et les gnocchis.');
   }
 
+  // Both are written straight into cells backed by a dropdown in the sheet, so
+  // anything off the card has to be refused here rather than land as an
+  // invalid value in Lucie's grid.
   const sauce = readString(raw.sauce);
-  if (sauce.length > MAX_SAUCE_LENGTH) {
-    return fail('sauce', 'Votre choix de sauce est un peu trop long.');
+  if (!isSauce(sauce)) {
+    return fail('sauce', 'Merci de choisir une sauce dans la liste.');
   }
 
   const dessert = readString(raw.dessert);
-  if (dessert.length > MAX_SAUCE_LENGTH) {
-    return fail('dessert', 'Votre choix de dessert est un peu trop long.');
+  if (!isDessert(dessert)) {
+    return fail('dessert', 'Merci de choisir un dessert dans la liste.');
   }
 
   if (typeof raw.brunch !== 'boolean') {
@@ -150,9 +153,9 @@ export function validateRsvp(body: unknown): RsvpValidation {
       attending: true,
       hebergement,
       plat,
+      sauce,
+      dessert,
       brunch: raw.brunch,
-      ...(sauce ? { sauce } : {}),
-      ...(dessert ? { dessert } : {}),
       ...(message ? { message } : {}),
     },
   };
@@ -173,8 +176,8 @@ export function formatRsvpSummary(payload: RsvpPayload): string {
 
   if (payload.attending) {
     lines.push(`Plat : ${payload.plat ? PLAT_LABELS[payload.plat] : '—'}`);
-    lines.push(`Sauce : ${payload.sauce ?? 'sans préférence'}`);
-    lines.push(`Dessert : ${payload.dessert ?? 'sans préférence'}`);
+    lines.push(`Sauce : ${payload.sauce ?? '—'}`);
+    lines.push(`Dessert : ${payload.dessert ?? '—'}`);
     lines.push(`Brunch du dimanche : ${payload.brunch ? 'Oui' : 'Non'}`);
     lines.push(
       `Hébergement : ${payload.hebergement ? HEBERGEMENT_LABELS[payload.hebergement] : '—'}`,

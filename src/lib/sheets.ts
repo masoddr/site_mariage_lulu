@@ -269,13 +269,15 @@ export async function writeRsvpRow(
     }
 
     // Uppercase to match how Lucie already fills these cells by hand
-    // ("PATES SANS GLUTEN", "DOMAINE VERDE").
+    // ("PATES SANS GLUTEN", "DOMAINE VERDE"). Sauce and dessert are the
+    // exception: their cells carry a dropdown, so they go in with the card's
+    // own spelling or Sheets marks them invalid.
     const presence = payload.attending ? 'OUI' : 'NON';
     const meal = payload.attending
       ? [
           payload.plat === 'gnocchis' ? 'GNOCCHIS' : 'PATES',
-          (payload.sauce ?? '').toUpperCase(),
-          (payload.dessert ?? '').toUpperCase(),
+          payload.sauce ?? '',
+          payload.dessert ?? '',
           payload.brunch ? 'OUI' : 'NON',
         ]
       : ['', '', '', ''];

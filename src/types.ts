@@ -1,3 +1,5 @@
+import type { Dessert, Sauce } from './data/menu';
+
 /**
  * Accommodation status of a guest.
  *
@@ -29,10 +31,8 @@ export type HebergementChoice = 'tente' | 'exterieur';
 /**
  * Main course served by the food truck.
  *
- * Lucie's mail offers "pâtes ou gnocchis, accompagnés de la sauce de votre
- * choix" without listing the sauces, so `sauce` and `dessert` stay free-text
- * until she sends the options; they then become `select`s without touching
- * this shape.
+ * The sauces and desserts that go with it live in `src/data/menu.ts`, copied
+ * from the sheet's own dropdowns.
  */
 export type Plat = 'pates' | 'gnocchis';
 
@@ -44,8 +44,10 @@ export interface RsvpPayload {
   /** All of the below are absent when `attending` is false. */
   hebergement?: Hebergement | HebergementChoice;
   plat?: Plat;
-  sauce?: string;
-  dessert?: string;
+  /** One of `SAUCES`, stored with the sheet's own spelling. */
+  sauce?: Sauce;
+  /** One of `DESSERTS`, stored with the sheet's own spelling. */
+  dessert?: Dessert;
   /** Whether they stay for Sunday's brunch. */
   brunch?: boolean;
   message?: string;
