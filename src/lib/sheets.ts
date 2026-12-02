@@ -3,7 +3,7 @@
  *
  * That tab is a tracking grid: every guest already has a row, and answering the
  * form fills its cells in. So this appends nothing — it locates the row, then
- * writes the four answer columns.
+ * writes the answer columns.
  *
  * The site authenticates as a Google service account, which Lucie shares the
  * spreadsheet with like any other collaborator. No user ever signs in, so this
@@ -20,6 +20,23 @@ const SHEET_TAB = 'fichier inscription';
 
 /** Rows 1 and 2 are headers; guests start on row 3. */
 const FIRST_GUEST_ROW = 3;
+
+/**
+ * Headers of the columns the site adds to the right of Lucie's own grid.
+ *
+ * They are written on every submission rather than set up once by hand, so the
+ * tab is self-repairing: a column deleted or renamed in the spreadsheet comes
+ * back labelled on the next answer.
+ */
+const EXTRA_HEADERS = ['E-mail', 'Répondu le', 'Hébergement souhaité', 'Message'];
+
+/** Sheet wording for the accommodation answer, kept apart from the mails'. */
+const HEBERGEMENT_CELLS: Record<string, string> = {
+  hotel: 'HOTEL (RÉSERVÉ PAR LUCIE)',
+  tente: 'TENTE SUR LE DOMAINE',
+  exterieur: 'PAR SES PROPRES MOYENS',
+  libre: 'À PRÉCISER',
+};
 
 const TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
 const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
@@ -193,10 +210,43 @@ async function findGuestRow(
 }
 
 /**
+ * Stamp the moment of the answer, as Paris reads it.
+ *
+ * Written `JJ/MM/AAAA HH:MM` so `USER_ENTERED` stores a real date rather than
+ * text: the column then sorts and filters chronologically.
+ */
+function parisTimestamp(): string {
+  const parts = new Intl.DateTimeFormat('fr-FR', {
+    timeZone: 'Europe/Paris',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  }).formatToParts(new Date());
+  const get = (type: Intl.DateTimeFormatPartTypes): string =>
+    parts.find((part) => part.type === type)?.value ?? '';
+  return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}`;
+}
+
+/**
+ * Neutralise a guest's free text before `USER_ENTERED` interprets it.
+ *
+ * A message opening with `=`, `+`, `-` or `@` would otherwise be stored as a
+ * formula — at best `#NAME?`, at worst something that reads other cells. The
+ * leading apostrophe is Sheets' own "this is literal text" marker and is not
+ * displayed.
+ */
+function literal(value: string): string {
+  return /^[=+\-@]/.test(value) ? `'${value}` : value;
+}
+
+/**
  * Write one answer into the guest's row.
  *
- * Only the four answer columns are touched. Column C (`Logement`) is Lucie's
- * own planning and is never overwritten, and neither is the name in column A.
+ * Column C (`Logement`) is Lucie's own planning and is never overwritten, and
+ * neither is the name in column A. Everything from H onwards is the site's own
+ * tracking area: who answered, when, and with what.
  *
  * @param payload - An already-validated submission.
  * @param config - Service account credentials, or `null` when unconfigured.
@@ -230,13 +280,24 @@ export async function writeRsvpRow(
         ]
       : ['', '', '', ''];
 
+    // Kept whatever the answer: someone who declines still has to be reachable
+    // and still has to count as having replied.
+    const tracking = [
+      literal(payload.email),
+      parisTimestamp(),
+      payload.attending ? (HEBERGEMENT_CELLS[payload.hebergement ?? ''] ?? '') : '',
+      literal(payload.message ?? ''),
+    ];
+
     await callSheets(config, token, '/values:batchUpdate', {
       method: 'POST',
       body: JSON.stringify({
         valueInputOption: 'USER_ENTERED',
         data: [
+          { range: `${SHEET_TAB}!H2:K2`, values: [EXTRA_HEADERS] },
           { range: `${SHEET_TAB}!B${row}`, values: [[presence]] },
           { range: `${SHEET_TAB}!D${row}:G${row}`, values: [meal] },
+          { range: `${SHEET_TAB}!H${row}:K${row}`, values: [tracking] },
         ],
       }),
     });
