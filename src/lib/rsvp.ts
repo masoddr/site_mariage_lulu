@@ -7,13 +7,13 @@
 
 import { findGuestByName } from '../data/guests';
 import { isDessert, isSauce } from '../data/menu';
-import type { Hebergement, HebergementChoice, Plat, RsvpPayload } from '../types';
+import type { HebergementChoice, HebergementReserved, Plat, RsvpPayload } from '../types';
 
 /** Upper bound on the free-text message, to keep a mail from becoming a novel. */
 const MAX_MESSAGE_LENGTH = 2000;
 
 const PLATS: readonly Plat[] = ['pates', 'gnocchis'];
-const HEBERGEMENT_CHOICES: readonly HebergementChoice[] = ['tente', 'exterieur'];
+const HEBERGEMENT_CHOICES: readonly HebergementChoice[] = ['tente', 'exterieur', 'camping-car'];
 
 /** Human wording for each stored value, reused by the mails. */
 const PLAT_LABELS: Record<Plat, string> = {
@@ -21,11 +21,12 @@ const PLAT_LABELS: Record<Plat, string> = {
   gnocchis: 'Gnocchis',
 };
 
-const HEBERGEMENT_LABELS: Record<Hebergement | HebergementChoice, string> = {
-  hotel: "Logement à l'hôtel (réservé par Lucie)",
-  libre: 'À préciser',
+const HEBERGEMENT_LABELS: Record<HebergementReserved | HebergementChoice, string> = {
+  hotel: "Hôtel réservé par les mariés",
+  domaine: 'Couchage réservé sur le domaine',
   tente: 'Tente sur le domaine',
   exterieur: 'Se loge par ses propres moyens',
+  'camping-car': 'Vient en camping-car',
 };
 
 /**
@@ -133,10 +134,12 @@ export function validateRsvp(body: unknown): RsvpValidation {
   }
 
   // A guest Lucie already booked a bed for does not get to choose: whatever
-  // the browser sent, the sheet wins.
-  let hebergement: Hebergement | HebergementChoice;
-  if (guest.hebergement === 'hotel') {
-    hebergement = 'hotel';
+  // the browser sent, the sheet wins. The others do choose — including the
+  // camping-car ones, whose column C says what they planned, not what was
+  // reserved for them.
+  let hebergement: HebergementReserved | HebergementChoice;
+  if (guest.hebergement === 'hotel' || guest.hebergement === 'domaine') {
+    hebergement = guest.hebergement;
   } else {
     const submitted = readString(raw.hebergement) as HebergementChoice;
     if (!HEBERGEMENT_CHOICES.includes(submitted)) {

@@ -1,12 +1,22 @@
 import type { Dessert, Sauce } from './data/menu';
 
 /**
- * Accommodation status of a guest.
+ * Accommodation status of a guest, read from column C of the sheet.
  *
- * - `hotel`: Lucie already arranged a bed, the RSVP form shows it locked.
+ * - `hotel`: a hotel room was booked and paid for them (`HOTEL OFFERT`).
+ * - `domaine`: a bed was reserved for them on site (`DOMAINE VERDE`).
+ * - `camping-car`: they come with their own camping car, so nothing was
+ *   reserved — the form only pre-selects the matching answer.
  * - `libre`: nothing arranged, the guest says what they plan to do.
  */
-export type Hebergement = 'hotel' | 'libre';
+export type Hebergement = 'hotel' | 'domaine' | 'camping-car' | 'libre';
+
+/**
+ * The two statuses that mean "the couple booked this, there is nothing to
+ * choose". The form locks the field, and the server ignores whatever the
+ * browser sent for them.
+ */
+export type HebergementReserved = Extract<Hebergement, 'hotel' | 'domaine'>;
 
 /**
  * A single guest, generated from Lucie's sheet by `scripts/import_guests.py`.
@@ -25,8 +35,8 @@ export interface Guest {
   needs_review: boolean;
 }
 
-/** Accommodation choices offered to a `libre` guest. */
-export type HebergementChoice = 'tente' | 'exterieur';
+/** Accommodation choices offered to a guest who has one. */
+export type HebergementChoice = 'tente' | 'exterieur' | 'camping-car';
 
 /**
  * Main course served by the food truck.
@@ -42,7 +52,7 @@ export interface RsvpPayload {
   email: string;
   attending: boolean;
   /** All of the below are absent when `attending` is false. */
-  hebergement?: Hebergement | HebergementChoice;
+  hebergement?: HebergementReserved | HebergementChoice;
   plat?: Plat;
   /** One of `SAUCES`, stored with the sheet's own spelling. */
   sauce?: Sauce;

@@ -23,6 +23,7 @@ import csv
 import json
 import re
 import unicodedata
+from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -44,6 +45,16 @@ EXCLUDED = {"lucie galpern", "lucas brugnoli"}
 # LAÏQUE tab into real names — but a new export may bring some back.
 PLACEHOLDER = re.compile(r"\?|^\+\s*1", re.IGNORECASE)
 
+# What each wording of column C means for the RSVP form. Only the first two
+# are a bed the couple booked: those lock the field. "CAMPING CAR" is the
+# guest's own arrangement, so it merely pre-selects the matching answer, and
+# anything unrecognised leaves them a free choice rather than guessing wrong.
+LODGING_STATUS = {
+    "HOTEL OFFERT": "hotel",
+    "DOMAINE VERDE": "domaine",
+    "CAMPING CAR": "camping-car",
+}
+
 
 def normalise(name: str) -> str:
     """Key used to compare two spellings of the same name.
@@ -64,6 +75,7 @@ def main() -> None:
     guests: list[dict[str, object]] = []
     seen: dict[str, int] = {}
     duplicates: list[str] = []
+    unknown_lodgings: list[str] = []
 
     for index, row in enumerate(rows):
         if index in HEADER_ROWS or NAME_COLUMN >= len(row):
@@ -83,12 +95,16 @@ def main() -> None:
         seen[key] = index
 
         logement = row[LODGING_COLUMN].strip() if LODGING_COLUMN < len(row) else ""
+        hebergement = LODGING_STATUS.get(logement.upper(), "libre")
+        if logement and logement.upper() not in LODGING_STATUS:
+            unknown_lodgings.append(f"{name} : « {logement} »")
+
         guests.append(
             {
                 "name": name,
                 # The sheet has no email column; the RSVP form collects it.
                 "email": None,
-                "hebergement": "hotel" if logement else "libre",
+                "hebergement": hebergement,
                 "logement": logement or None,
                 "needs_review": bool(PLACEHOLDER.search(name)),
             }
@@ -99,9 +115,15 @@ def main() -> None:
     )
 
     review = [g["name"] for g in guests if g["needs_review"]]
-    housed = sum(1 for g in guests if g["hebergement"] == "hotel")
+    counts = Counter(str(g["hebergement"]) for g in guests)
     print(f"{len(guests)} invités -> {JSON_PATH.relative_to(ROOT)}")
-    print(f"  {housed} déjà logés, {len(guests) - housed} sans logement prévu")
+    for status in ("hotel", "domaine", "camping-car", "libre"):
+        print(f"  {counts[status]:>3} {status}")
+    if unknown_lodgings:
+        print(
+            f"  ⚠️  {len(unknown_lodgings)} logements non reconnus, laissés au "
+            f"choix libre : {', '.join(unknown_lodgings)}"
+        )
     if duplicates:
         print(f"  ⚠️  {len(duplicates)} doublons ignorés : {', '.join(duplicates)}")
     if review:

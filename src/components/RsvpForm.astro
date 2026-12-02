@@ -131,9 +131,13 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
       <select id="rsvp-hebergement" name="hebergement" class:list={['mt-2', fieldClass]}>
         <option value="" selected disabled>Choisissez…</option>
         <option value="tente">Je plante ma tente sur le domaine</option>
+        <option value="camping-car">Je viens en camping-car</option>
         <option value="exterieur">Je me loge par mes propres moyens</option>
-        {/* Only ever selected by the script, for guests Lucie already booked. */}
-        <option value="hotel" data-hotel-option>Logement réservé par les mariés</option>
+        {/*
+          Never a free choice: the script fills its value and its wording, and
+          only reveals it to the guests a bed was booked for.
+        */}
+        <option data-reserved-option hidden></option>
       </select>
 
       {/*

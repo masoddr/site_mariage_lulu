@@ -32,10 +32,11 @@ const EXTRA_HEADERS = ['E-mail', 'Répondu le', 'Hébergement souhaité', 'Messa
 
 /** Sheet wording for the accommodation answer, kept apart from the mails'. */
 const HEBERGEMENT_CELLS: Record<string, string> = {
-  hotel: 'HOTEL (RÉSERVÉ PAR LUCIE)',
+  hotel: 'HOTEL OFFERT',
+  domaine: 'DOMAINE VERDE',
   tente: 'TENTE SUR LE DOMAINE',
   exterieur: 'PAR SES PROPRES MOYENS',
-  libre: 'À PRÉCISER',
+  'camping-car': 'CAMPING CAR',
 };
 
 const TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';

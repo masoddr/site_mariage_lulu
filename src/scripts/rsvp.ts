@@ -69,30 +69,35 @@ function syncHebergement(): void {
     return;
   }
   const option = guestSelect.selectedOptions[0];
-  const booked = option?.dataset.hebergement === 'hotel';
+  const status = option?.dataset.hebergement;
+  // Only these two mean a bed was booked. "camping-car" is the guest's own
+  // plan, so it stays a choice they can change.
+  const booked = status === 'hotel' || status === 'domaine';
 
   // Kept visible but locked, so these guests can see what was reserved for
   // them rather than wonder why the question disappeared.
   hebergement.disabled = booked || attendingFields?.hidden === true;
   hotelNote.hidden = !booked;
 
-  // The "already booked" option is never a free choice; it only exists so the
-  // locked field has something to display.
-  const hotelOption = hebergement.querySelector<HTMLOptionElement>('[data-hotel-option]');
-  if (hotelOption) {
-    hotelOption.hidden = !booked;
+  const reservedOption = hebergement.querySelector<HTMLOptionElement>('[data-reserved-option]');
+  if (reservedOption) {
+    reservedOption.hidden = !booked;
   }
 
-  if (booked) {
-    hebergement.value = 'hotel';
+  if (booked && reservedOption) {
+    reservedOption.value = status;
+    reservedOption.textContent =
+      status === 'hotel' ? 'Hôtel réservé par les mariés' : 'Couchage réservé sur le domaine';
+    hebergement.value = status;
+
     const logement = option?.dataset.logement;
     hotelNote.textContent = logement
       ? `Un couchage vous est déjà réservé : ${logement}. Rien à faire de votre côté.`
-      : "Un couchage vous est déjà réservé par les mariés. Rien à faire de votre côté.";
-  } else if (hebergement.value === 'hotel') {
+      : 'Un couchage vous est déjà réservé par les mariés. Rien à faire de votre côté.';
+  } else if (!booked) {
     // Switching from a booked guest to a free one must not leave the stale
-    // "reserved" answer selected.
-    hebergement.value = '';
+    // "reserved" answer selected — nor keep the previous guest's pre-fill.
+    hebergement.value = status === 'camping-car' ? 'camping-car' : '';
   }
 }
 
