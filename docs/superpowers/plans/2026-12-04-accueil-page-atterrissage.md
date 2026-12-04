@@ -282,6 +282,7 @@ git commit -m "feat: ajoute les primitives ScriptTitle et SectionLink"
 **Interfaces:**
 - Consumes: `TitreLucieLucas`, `ArcheFlorale` (Tâche 2) ; `ScriptTitle` (Tâche 3).
 - Produces: la porte conserve ses crochets existants `[data-password-form]`, `[data-password-submit]`, `[data-password-message]`, que `unlock.ts` lit. **Ne pas les renommer.** Ajoute `[data-gate-arch]` sur l'arche, que la Tâche 10 fera s'effacer.
+- Produces: `<Envelope>` reste **dans le DOM de la porte mais invisible** (voir ruling R-5 ci-dessous), prête à être révélée par le premier temps de la Tâche 10.
 
 - [ ] **Step 1: Restyle the gate to the DA**
 
@@ -290,6 +291,28 @@ Fond crème (`bg-cream`), arche botanique verte en fond, titre « Lucie & Lucas 
 - [ ] **Step 2: Neutralise the placeholder backdrop without removing it**
 
 Le `div[data-backdrop]` en dégradé vert sombre doit cesser de se voir : le repeindre en crème uni. **Garder l'élément et son attribut `data-backdrop`** — `opening-sequence.ts` le lit encore, et le supprimer ici laisserait `astro check` en échec pendant six tâches, le temps d'arriver à la Tâche 10. C'est elle qui retire l'élément et ses références d'un seul geste.
+
+- [ ] **Step 2 bis — ruling R-5 : l'enveloppe ne se voit pas sur la porte**
+
+`docs/sources/da/0-porte-mot-de-passe.jpg` ne montre aucune enveloppe, et la spec le dit
+mot pour mot. Or `index.astro` rend `<Envelope>` dans `[data-envelope-stage]` dès que
+`willAnimate` est vrai, donc elle s'affiche derrière le champ.
+
+**La masquer, sans la retirer du DOM.** La supprimer du mode `locked` priverait la
+Tâche 10 de l'élément que son premier temps doit faire entrer, et casserait `readScene()`
+entre-temps. La garder montée mais invisible — `opacity-0`, `invisible`, ou l'équivalent
+que la timeline saura reprendre — satisfait la DA aujourd'hui et laisse la Tâche 10
+l'animer demain. L'enveloppe est un visuel, pas une information : sa présence dans la
+source de la page verrouillée ne fuite rien.
+
+- [ ] **Step 2 ter : l'arche doit effectivement se charger**
+
+Elle est l'unique visuel de l'écran et se trouve au-dessus de la flottaison : elle porte
+`loading="eager"`, contrairement à la règle générale du plan qui ne l'accorde qu'au hero —
+la porte et le hero ne coexistent jamais, le budget n'est pas payé deux fois. Vérifier
+aussi que `widths` et `sizes` correspondent à la boîte réellement rendue : l'image source
+fait 1504 × 2180 px pour une boîte d'environ 384 px, et une requête en pleine résolution
+mangerait à elle seule le budget de 400 Ko.
 
 - [ ] **Step 3: Verify in the browser**
 
@@ -596,7 +619,7 @@ Retirer `backdrop`, `panel`, `shapes` ; ajouter `arch` (optionnel, absent en rep
 
 - [ ] **Step 4: Rework the timeline into three movements**
 
-1. L'arche s'efface (sautée si `arch` est `null`) et l'enveloppe entre à l'écran.
+1. L'arche s'efface (sautée si `arch` est `null`) et l'enveloppe entre à l'écran. La Tâche 4 l'a laissée montée dans le DOM mais invisible (ruling R-5) : ce temps la **révèle**, il n'a pas à la créer.
 2. Le rabat pivote et la carte monte — **ces deux phases ne changent pas**, y compris `FLAP_OPEN_DEGREES`, `CARD_RISE_RATIO`, `FLAP_SHADED_BRIGHTNESS` et les deux objets `Tempo`.
 3. L'enveloppe est transportée jusqu'à `heroSlot` et les sections se révèlent.
 
