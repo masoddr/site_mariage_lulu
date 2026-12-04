@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+
+import coinRoses from '../../../../assets/images/da/coin-roses.png';
+
+interface Props {
+  /** Extra classes, mostly for sizing from the parent. */
+  class?: string;
+}
+
+const { class: className = '' } = Astro.props;
+---
+
+{/*
+  Weight exception (Ruling R-3, see task-2-report.md): the source,
+  `assets-source/da/Fichier 12.svg`, weighs 1 Mo and still sits at ~900 Ko
+  after SVGO — far above the 60 Ko inlining budget. It is rasterised to PNG
+  instead and rendered through `astro:assets`, which produces the
+  responsive WebP/AVIF srcset at build time.
+*/}
+<Image
+  src={coinRoses}
+  alt="Coin de roses aquarellées."
+  class={className}
+  widths={[320, 640, coinRoses.width]}
+  sizes="(max-width: 640px) 50vw, 320px"
+/>
