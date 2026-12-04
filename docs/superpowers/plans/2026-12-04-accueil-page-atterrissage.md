@@ -287,9 +287,9 @@ git commit -m "feat: ajoute les primitives ScriptTitle et SectionLink"
 
 Fond crème (`bg-cream`), arche botanique verte en fond, titre « Lucie & Lucas » via `ScriptTitle` avec `as="h1"`. Le libellé du champ devient **« Entrez votre mot de passe ici : »** — texte exact de la DA, il remplace « Mot de passe ». Champ à coins arrondis, bordure olive, centré. Les couleurs actuelles du formulaire visent un fond sombre (`text-paper/70`, `border-paper/25`) : les basculer vers l'olive sur crème.
 
-- [ ] **Step 2: Remove the placeholder backdrop from `index.astro`**
+- [ ] **Step 2: Neutralise the placeholder backdrop without removing it**
 
-Le `div[data-backdrop]` en dégradé vert sombre disparaît. Le fond de la page devient crème. **Laisser l'attribut `data-backdrop` disparaître entièrement** — la Tâche 10 nettoiera les références restantes dans `opening-sequence.ts` ; `astro check` ne les verra pas, c'est attendu à ce stade.
+Le `div[data-backdrop]` en dégradé vert sombre doit cesser de se voir : le repeindre en crème uni. **Garder l'élément et son attribut `data-backdrop`** — `opening-sequence.ts` le lit encore, et le supprimer ici laisserait `astro check` en échec pendant six tâches, le temps d'arriver à la Tâche 10. C'est elle qui retire l'élément et ses références d'un seul geste.
 
 - [ ] **Step 3: Verify in the browser**
 
@@ -298,7 +298,7 @@ Lancer le serveur de dev, ouvrir `/` sans cookie de session, comparer avec `docs
 - [ ] **Step 4: Run the gate**
 
 Run: `npm test && npm run check`
-Expected: tests PASS. `astro check` peut signaler des erreurs dans `opening-sequence.ts` liées au `backdrop` retiré — les noter, elles sont résolues en Tâche 10.
+Expected: tests PASS, `0 errors`. Le `backdrop` étant conservé, rien ne doit casser.
 
 - [ ] **Step 5: Commit**
 
@@ -519,7 +519,7 @@ git commit -m "feat: le partiel protégé sert les sections, le document redéfi
 
 **Interfaces:**
 - Consumes: `[data-gate-arch]` (Tâche 4), `[data-hero-envelope-slot]` (Tâche 5), `[data-sections]` (Tâche 9).
-- Produces: `SceneElements` perd `panel` et `shapes`, gagne `arch: HTMLElement | null` et `heroSlot: HTMLElement`. `backdrop` disparaît, ainsi que `BACKDROP_RESTING_BRIGHTNESS` et le flou — il n'y a plus de fond sombre à assombrir. `readScene`, `jumpToOpenState`, `playOpeningSequence` et `prefersReducedMotion` gardent leurs signatures. `HomeMode` est inchangé.
+- Produces: `SceneElements` perd `panel` et `shapes`, gagne `arch: HTMLElement | null` et `heroSlot: HTMLElement`. `backdrop` disparaît — **y compris le `div[data-backdrop]` de `index.astro`, que la Tâche 4 avait seulement repeint en crème** — ainsi que `BACKDROP_RESTING_BRIGHTNESS` et le flou — il n'y a plus de fond sombre à assombrir. `readScene`, `jumpToOpenState`, `playOpeningSequence` et `prefersReducedMotion` gardent leurs signatures. `HomeMode` est inchangé.
 
 - [ ] **Step 1: Write the failing tests**
 
