@@ -1,0 +1,25 @@
+---
+// Accessible link used to close out a landing-page section, matching the
+// visible focus treatment used by BackToHome.astro.
+interface Props {
+  /** Destination page for this section's detail content. */
+  href: string;
+  /** Visible and accessible text for the link. */
+  label: string;
+  /** Extra classes for positioning inside a specific section. */
+  class?: string;
+}
+
+const { href, label, class: className = '' } = Astro.props;
+---
+
+<a
+  href={href}
+  class:list={[
+    'inline-flex items-center gap-2 text-sm tracking-wide text-forest',
+    'transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-forest',
+    className,
+  ]}
+>
+  {label}
+</a>

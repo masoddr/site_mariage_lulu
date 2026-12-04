@@ -1,0 +1,21 @@
+---
+// Wraps a calligraphy artwork (converted to SVG paths) in a heading so
+// assistive tech gets an accessible name instead of silent decorative marks.
+interface Props {
+  /** Accessible name announced for the calligraphic artwork. */
+  label: string;
+  /** Heading level to render; defaults to h2 for section titles. */
+  as?: 'h1' | 'h2';
+  /** Extra classes for positioning inside a specific section. */
+  class?: string;
+}
+
+const { label, as = 'h2', class: className = '' } = Astro.props;
+const Tag = as;
+---
+
+<Tag class={className}>
+  <div role="img" aria-label={label}>
+    <slot />
+  </div>
+</Tag>
