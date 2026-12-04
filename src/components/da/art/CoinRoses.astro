@@ -2,13 +2,6 @@
 import { Image } from 'astro:assets';
 
 import coinRoses from '../../../../assets/images/da/coin-roses.png';
-
-interface Props {
-  /** Extra classes, mostly for sizing from the parent. */
-  class?: string;
-}
-
-const { class: className = '' } = Astro.props;
 ---
 
 {/*
@@ -17,11 +10,15 @@ const { class: className = '' } = Astro.props;
   after SVGO — far above the 60 Ko inlining budget. It is rasterised to PNG
   instead and rendered through `astro:assets`, which produces the
   responsive WebP/AVIF srcset at build time.
+
+  Like the fourteen inline-SVG siblings, this component takes no props: the
+  parent sizes it through a wrapping element, and the `<img>` below fills that
+  wrapper while keeping its aspect ratio.
 */}
 <Image
   src={coinRoses}
   alt="Coin de roses aquarellées."
-  class={className}
+  class="h-auto w-full max-w-full"
   widths={[320, 640, coinRoses.width]}
   sizes="(max-width: 640px) 50vw, 320px"
 />
