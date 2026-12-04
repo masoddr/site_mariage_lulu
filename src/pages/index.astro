@@ -34,17 +34,13 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
 <BaseLayout title="Accueil">
   <div data-home data-mode={mode}>
     {/*
-      Placeholder backdrop. Swap for the estate photo, with the slow Ken Burns
-      effect of devbook §1.1, once Lucie provides it.
+      Placeholder backdrop, repainted plain cream per the DA (Task 4). Swap
+      for the estate photo, with the slow Ken Burns effect of devbook §1.1,
+      once Lucie provides it. Task 10 removes this element entirely once the
+      opening sequence stops needing `[data-backdrop]`; keep the hook intact
+      until then.
     */}
-    <div
-      data-backdrop
-      class="fixed inset-0 -z-10 bg-linear-to-b from-forest-deep via-forest to-forest-deep"
-      style={mode === 'open' ? 'filter:brightness(0.55)' : undefined}
-      aria-hidden="true"
-    >
-      <div class="absolute inset-0 bg-ink/20"></div>
-    </div>
+    <div data-backdrop class="fixed inset-0 -z-10 bg-cream" aria-hidden="true"></div>
 
     {
       willAnimate && (
