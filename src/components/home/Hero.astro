@@ -1,0 +1,123 @@
+---
+import { Image } from 'astro:assets';
+
+import medaillonImage from '../../assets/images/da/medaillon-domaine.png';
+import polaroidImage from '../../assets/images/da/polaroid.png';
+import tournesolImage from '../../assets/images/da/tournesol.png';
+import PastilleDate from '../da/art/PastilleDate.astro';
+import ScriptTitle from '../da/ScriptTitle.astro';
+import TitreLucieLucas from '../da/art/TitreLucieLucas.astro';
+
+/*
+  The first thing a guest sees once the envelope has opened: five overlapping
+  pieces of artwork (devbook §1.1, `docs/sources/da/1-hero.jpg`). The envelope
+  itself is not one of them — it lives in `[data-envelope-stage]` during the
+  opening sequence and Task 10's FLIP handoff flies it into
+  `[data-hero-envelope-slot]`, the empty box reserved for it below. The other
+  four pieces are laid out around that box from the DA crop's proportions.
+
+  The composition is one relative box, sized from the viewport and held to the
+  crop's aspect ratio, with every piece positioned in percentages of it so the
+  whole arrangement scales as a unit rather than reflowing per breakpoint.
+*/
+---
+
+<section class="relative mx-auto aspect-[18/25] w-[min(94vw,36rem)] pt-10">
+  {/*
+    The visible "Lucie & Lucas" calligraphy is the envelope card's, and that
+    card is not in this markup yet — it is flown in later. The page still
+    needs its `h1` now, so it is carried here, visually hidden, with the same
+    accessible name the envelope will show once it lands.
+  */}
+  <ScriptTitle label="Lucie & Lucas" as="h1" class="sr-only">
+    <TitreLucieLucas />
+  </ScriptTitle>
+
+  {/*
+    Polaroid of the couple. Top-left, bleeding off the top and left edges of
+    the crop, rotated counter-clockwise.
+  */}
+  <div class="absolute left-[-4%] top-0 w-[58%] -rotate-6">
+    {/*
+      Box is 58% of a 36rem container at most = 20.9rem, rounded up to 21rem.
+      `widths` carries that 1x figure and its 2x retina double (336/672px);
+      both stay cheap (25 Ko / 63 Ko measured against the dev `/_image`
+      endpoint) because the source is a photo, not line art.
+    */}
+    <Image
+      src={polaroidImage}
+      alt="Lucie et Lucas, souriants, en train de former des coeurs avec leurs mains devant leurs yeux"
+      widths={[336, 672]}
+      sizes="(min-width: 36rem) 21rem, 58vw"
+      loading="eager"
+      width={336}
+      class="h-auto w-full"
+    />
+  </div>
+
+  {/*
+    Sunflower. Top-right, tucked behind the envelope slot, bleeding toward the
+    right edge of the crop.
+  */}
+  <div class="absolute right-[-2%] top-[17%] w-[42%] rotate-3">
+    {/*
+      Box is 42% of 36rem at most = 15.1rem, rounded up to 16rem; `widths`
+      carries its 1x/2x pair (256/512px, 20 Ko / 50 Ko measured).
+    */}
+    <Image
+      src={tournesolImage}
+      alt=""
+      aria-hidden="true"
+      widths={[256, 512]}
+      sizes="(min-width: 36rem) 16rem, 42vw"
+      loading="eager"
+      width={256}
+      class="h-auto w-full"
+    />
+  </div>
+
+  {/*
+    The envelope's resting place. Task 10 measures this box and the stage
+    envelope's box to run the FLIP tween between them, then parks the real
+    `Envelope.astro` instance here — nothing is rendered inside it now.
+  */}
+  <div
+    data-hero-envelope-slot
+    class="absolute left-[21%] top-[24%] w-[67%] aspect-[480/590]"
+  >
+  </div>
+
+  {/*
+    Golden "31 Juillet 2027" pastille. Bottom-left, overlapping the envelope's
+    bottom-left corner.
+  */}
+  <div class="absolute bottom-[16%] left-[8%] w-[36%]" aria-hidden="true">
+    <PastilleDate />
+  </div>
+
+  {/*
+    Lace medallion naming the venue. Bottom-right, overlapping the envelope's
+    bottom-right corner, tilted slightly.
+  */}
+  <div class="absolute bottom-[4%] right-[6%] w-[38%] rotate-2">
+    {/*
+      Box is 38% of 36rem at most = 13.7rem, rounded up to 14rem. Like the
+      gate's arch (Task 4), this is fine RGBA lace over transparency, so its
+      2x candidate is not cheap: 224px = 46 Ko, 448px = 159 Ko measured
+      against the dev `/_image` endpoint. Both stay in the srcset anyway —
+      summed with the polaroid's and sunflower's own 2x candidates the
+      retina total is still ~272 Ko, inside the 400 Ko above-the-fold budget
+      (see task-5-report.md) — but if a future asset change pushes it over,
+      drop the 448w candidate first, the way Task 4 had to for the arch.
+    */}
+    <Image
+      src={medaillonImage}
+      alt="Domaine Verdé, Vacquiers, 31340"
+      widths={[224, 448]}
+      sizes="(min-width: 36rem) 14rem, 38vw"
+      loading="eager"
+      width={224}
+      class="h-auto w-full"
+    />
+  </div>
+</section>

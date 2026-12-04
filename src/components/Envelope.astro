@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 
 import bodyImage from '../assets/images/envelope/enveloppe-fermee-corps.png';
 import flapImage from '../assets/images/envelope/enveloppe-fermee-rabat.png';
+import TitreLucieLucas from './da/art/TitreLucieLucas.astro';
 
 interface Props {
   /** Extra classes, mostly for sizing from the parent. */
@@ -68,10 +69,18 @@ const flapShadow = '[filter:drop-shadow(0_3px_6px_rgb(0_0_0/0.28))]';
           class="absolute inset-x-[9%] bottom-[3%] aspect-[1.4] rounded-[3px] bg-paper shadow-[0_6px_18px_rgb(0_0_0/0.35)]"
         >
           <div
-            class="flex h-full flex-col items-center justify-center gap-2 border border-forest/15 [margin:6%]"
+            class="flex h-full flex-col items-center justify-center border border-forest/15 [margin:6%]"
           >
-            <p class="text-[0.55rem] tracking-[0.35em] text-forest/50 uppercase">Lucie &amp; Lucas</p>
-            <p class="text-[0.6rem] tracking-[0.2em] text-forest/40">31.07.2027</p>
+            {/*
+              `enveloppe-ouverte.png` is a rendering reference only (see
+              `Envelope.astro`'s header comment): the card keeps showing this
+              artwork rather than that flattened PNG, so it never changes
+              appearance between the end of the opening animation and the
+              envelope's resting state.
+            */}
+            <div role="img" aria-label="Lucie &amp; Lucas" class="w-[82%]">
+              <TitreLucieLucas />
+            </div>
           </div>
         </div>
       </div>
