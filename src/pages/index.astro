@@ -48,7 +48,27 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
           data-envelope-stage
           class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-10 px-6"
         >
-          <Envelope class="w-full max-w-md" />
+          {/*
+            Ruling R-5: the DA's locked screen shows no envelope, only the
+            floral arch. But the element must stay mounted — `readScene()`
+            requires it, and `playOpeningSequence` measures its height to
+            scale the card travel, so it needs a real bounding box. While
+            locked it is therefore taken out of the flex flow and faded to
+            zero rather than removed: layout stays centred on the gate, the
+            measurement still works, and Task 10's first movement has an
+            element to reveal. The envelope is artwork, not information, so
+            its presence in the locked page source leaks nothing.
+          */}
+          <div
+            class={
+              mode === 'locked'
+                ? 'pointer-events-none absolute left-1/2 w-full max-w-md -translate-x-1/2 opacity-0'
+                : 'contents'
+            }
+            aria-hidden={mode === 'locked' ? 'true' : undefined}
+          >
+            <Envelope class="w-full max-w-md" />
+          </div>
           {mode === 'locked' && <PasswordGate />}
         </div>
       )

@@ -14,11 +14,33 @@ import archeFlorale from '../../../assets/images/da/arche-florale.png';
   Like the fourteen inline-SVG siblings, this component takes no props: the
   parent sizes it through a wrapping element, and the `<img>` below fills that
   wrapper while keeping its aspect ratio.
+
+  `loading="eager"` (Ruling R-4): the only consumer is the password gate, where
+  this artwork IS the screen. Lazy-loading left the locked page blank on first
+  paint. The plan's "only the hero may be eager" rule does not bite here
+  because the gate and the hero never coexist, so the budget is not paid twice.
+
+  `widths`/`sizes` are pinned to the gate's actual box. The gate is sized by
+  `min(92vw, 56.6vh, 538px)` wide, so its width tops out at 538 CSS px on a
+  desktop and is ~92vw on a phone. The previous values
+  (`480 / 768 / 1504` with a `100vw` mobile hint) made the browser fetch the
+  full 1504px-wide derivative into a far smaller box.
+
+  The srcset deliberately STOPS at 540w, with no 2x candidate. Measured
+  through the same sharp pipeline, the 1080w WebP is 520 Ko — over the whole
+  400 Ko above-the-fold budget on its own — and lowering quality barely
+  moves it (435 Ko even at q=40), because the source is RGBA line art with
+  fine stipple that lossy WebP cannot compress. 540w costs 182 Ko. Retina
+  screens therefore render this at 1x; on a pale line drawing the softness
+  is slight, and it is the only way the gate fits its budget. The real fix
+  is at the asset level — flatten the alpha onto cream and re-rasterise
+  nearer the display size — which belongs with the artwork, not here.
 */}
 <Image
   src={archeFlorale}
   alt="Arche florale aquarellée."
   class="h-auto w-full max-w-full"
-  widths={[480, 768, archeFlorale.width]}
-  sizes="(max-width: 640px) 100vw, 480px"
+  loading="eager"
+  widths={[384, 540]}
+  sizes="(max-width: 640px) 92vw, 540px"
 />
