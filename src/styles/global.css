@@ -13,6 +13,17 @@
   --color-paper: #e9e7e1;
   --color-ink: #1a1a18;
 
+  /* ink-brown: the dark lettering ink in the invitation typography */
+  --color-ink-brown: #391d05;
+  /* olive: the muted green-brown of the foliage shading */
+  --color-olive: #696d47;
+  /* butter: the pale yellow fill of the flower petals */
+  --color-butter: #f4e5b5;
+  /* cream: the off-white background wash behind the artwork */
+  --color-cream: #faf8f2;
+  /* taupe: the soft grey-beige of the ribbon */
+  --color-taupe: #cdbdab;
+
   /* Body copy: Times New Roman, demandé par Lucie. */
   --font-serif: "Times New Roman", Times, Georgia, serif;
   /* Titres et jours du programme: Billa Mount, demandé par Lucie. */
