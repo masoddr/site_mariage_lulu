@@ -46,10 +46,83 @@ f.save("public/fonts/billa-mount.woff2")
 Tout ce qui est dans `assets-source/` est recadré vers `src/assets/images/` par
 `python scripts/prepare_assets.py`.
 
-**Pas encore exploité** : les 16 SVG de `SVG/` (versions vectorielles des formes
-et des blocs de texte, noms non parlants « Fichier 2…20 »), les photos
-`Links/IMG_2392.jpg` et `Links/IMG_8266.HEIC`. L'une des deux est peut-être la
-photo du domaine attendue pour le fond de l'accueil — à confirmer avec Lucie.
+**Les 16 SVG de `SVG/`** (versions vectorielles des formes et des blocs de
+texte, noms non parlants « Fichier 2…20 ») sont désormais exploités : ce sont
+les visuels de la DA de l'accueil. Les 14 qui passent sous 60 Ko après SVGO
+sont inlinés dans les composants de `src/components/da/art/` ; les deux
+exceptions (`Fichier 3.svg`, `Fichier 12.svg`) sont rastérisées en PNG — voir
+« Conversion des SVG surdimensionnés » ci-dessous. Les cinq PNG déjà
+versionnés (couleurs, enveloppe ouverte/fermée) vivent sous
+`assets-source/envelope/` et `assets-source/dress-code/`, recadrés vers
+`src/assets/images/` par `prepare_assets.py` comme le reste.
+
+Restent non exploitées : les photos `Links/IMG_2392.jpg` et
+`Links/IMG_8266.HEIC`. L'une des deux est peut-être la photo du domaine
+initialement attendue pour le fond de l'accueil — mais la DA a depuis remplacé
+cette idée par le fond crème et l'arche florale (`ArcheFlorale.astro`). **À
+confirmer avec Lucie** : doit-on encore utiliser l'une de ces deux photos
+quelque part, ou l'idée de la photo de fond est-elle abandonnée ?
+
+### Conversion des SVG surdimensionnés (`Fichier 3.svg`, `Fichier 12.svg`)
+
+`Fichier 12.svg` (≈ 1 Mo) et `Fichier 3.svg` (≈ 700 Ko) restent à ~920 Ko et
+~680 Ko même après SVGO — bien au-dessus du budget d'inlining de 60 Ko. Ils
+sont donc rastérisés en PNG puis servis via `astro:assets` (`CoinRoses.astro`,
+`ArcheFlorale.astro`) plutôt qu'inlinés. **Ni la config SVGO ni l'étape de
+rastérisation ne sont committées** : la procédure ci-dessous permet de la
+rejouer à l'identique si Lucie envoie une version mise à jour de ces deux
+fichiers (ou d'un autre SVG qui franchirait le même seuil).
+
+1. **SVGO** (4.1.0, déjà présent en dépendance transitive d'Astro — pas
+   d'ajout de dépendance nécessaire) avec cette config, à recréer en local
+   (fichier `svgo.config.mjs` one-shot, non committé) :
+
+   ```js
+   export default {
+     multipass: true,
+     plugins: [
+       { name: 'inlineStyles', params: { onlyMatchedOnce: false } }, // inline .cls-N même répétées
+       'convertStyleToAttrs', // style="fill:…" -> fill="…"
+       'preset-default',
+       'removeDimensions', // retire width/height, garde viewBox
+       { name: 'removeAttrs', params: { attrs: ['class', 'data-name', 'id'] } },
+     ],
+   };
+   ```
+
+   ```bash
+   npx svgo --config svgo.config.mjs -i "assets-source/da/Fichier 3.svg" -o /tmp/fichier-3.svg
+   npx svgo --config svgo.config.mjs -i "assets-source/da/Fichier 12.svg" -o /tmp/fichier-12.svg
+   ```
+
+   Le réglage `onlyMatchedOnce: false` est nécessaire : les exports Illustrator
+   partagent une règle `.cls-N` entre dizaines de `<path>`, et l'option par
+   défaut de `inlineStyles` ignore les règles qui matchent plusieurs éléments.
+
+2. **Rastérisation en PNG via `sharp`** (consommé comme dépendance transitive
+   d'Astro — **pas de dépendance propre dans `package.json`**, ce qui est
+   fragile : un bump d'Astro qui changerait sa dépendance à `sharp` casserait
+   silencieusement ce script). Densité 150, taille = `viewBox` natif du SVG
+   d'origine (pas celui post-SVGO, le `viewBox` est identique) :
+
+   ```js
+   // node -e "...", avec sharp résolu depuis node_modules/astro
+   import sharp from 'sharp';
+   await sharp('/tmp/fichier-3.svg', { density: 150 })
+     .png()
+     .toFile('assets-source/da/arche-florale.png'); // 1504×2180 attendu
+   await sharp('/tmp/fichier-12.svg', { density: 150 })
+     .png()
+     .toFile('assets-source/da/coin-roses.png'); // 1596×2148 attendu
+   ```
+
+3. Relancer `python scripts/prepare_assets.py` pour recadrer les deux PNG sur
+   leur boîte englobante opaque, comme le reste des visuels.
+
+Si on refait cette étape souvent, il vaudrait la peine de déclarer `sharp` en
+dépendance directe (même version que celle qu'Astro embarque) et de committer
+`svgo.config.mjs`, plutôt que de reconstituer la config à chaque fois depuis
+cette note.
 
 ### Le Sheet des invités
 
@@ -188,7 +261,7 @@ lit**.
 
 | Source | Site | Pourquoi |
 |---|---|---|
-| « le formulaire disponible en bas du site » | lien vers `/rsvp` | Le RSVP est une page à part (devbook §2), pas un bloc en bas de page. |
+| « le formulaire disponible en bas du site » | une section RSVP en bas de l'accueil, avec son appel à agir, qui renvoie vers `/rsvp` | Le formulaire lui-même reste une page à part (devbook §2) ; seul l'appel à y répondre apparaît en bas de l'accueil, ce qui rapproche la formulation de Lucie sans dupliquer le formulaire. |
 | « programme […] juste un élément simple » | page dédiée `/programme` | Le texte du programme est arrivé après ce mail ; trop long pour tenir dans le visuel. Arbitré avec Massyl. |
 | Couleurs du dress code « indiquées ci-dessus » | l'aquarelle de Lucie affichée telle quelle | Le visuel a été retrouvé dans le Drive ; plus besoin de pastilles CSS approximées. |
 
@@ -196,5 +269,33 @@ lit**.
 
 - La **liste définitive des invités** (voir ci-dessus) et les 4 entrées à
   clarifier.
-- La **photo du domaine** pour le fond de la page d'accueil — peut-être déjà
-  dans `Links/` du dossier Drive, à confirmer.
+- La **photo du domaine** initialement attendue pour le fond de la page
+  d'accueil n'a plus d'usage prévu : la DA l'a remplacée par le fond crème et
+  l'arche florale. Peut-être encore dans `Links/` du dossier Drive — à
+  confirmer avec Lucie si on en a encore besoin ailleurs, sinon considérer la
+  demande caduque.
+- **Une version retina de l'arche florale** (`ArcheFlorale.astro`, derrière
+  la porte). Rastérisée depuis `Fichier 3.svg`, c'est un dessin au trait en
+  RGBA : son candidat 2× pèse 520 Ko (435 Ko même en qualité 40), ce qui
+  dépasserait à lui seul le budget de 400 Ko au-dessus de la flottaison. Le
+  `srcset` s'arrête donc à 540w et les écrans à forte densité l'affichent en
+  1×. La vraie correction se fait à la source : si Lucie peut renvoyer ce
+  motif avec la transparence aplatie sur le crème (plutôt qu'en RGBA) et une
+  résolution plus proche de la taille d'affichage, on pourra re-rastériser
+  plus léger et retrouver un vrai 2×.
+
+## Compromis assumé : poids de la page déverrouillée
+
+La page d'accueil une fois déverrouillée pèse environ 443 Ko de HTML, dont
+~390 Ko de SVG inliné (les 14 composants de `src/components/da/art/`, voir
+ci-dessus). Comme cette réponse porte `Cache-Control: private, no-store`
+(nécessaire : le contenu est derrière le mot de passe, voir
+`src/pages/partials/lettre.astro`), rien de tout cela n'est mis en cache —
+chaque visite retélécharge l'intégralité du HTML. C'est la conséquence directe
+du choix d'inliner les visuels de la DA plutôt que de les servir comme images
+(`<img src>`), qui elles seraient mises en cache par le navigateur
+indépendamment de la page. Le choix d'inliner reste délibéré : il évite une
+requête par visuel sur une page qui en compte 16 et garde le HTML seul
+responsable du budget de poids au-dessus de la flottaison. C'est un
+compromis, pas un oubli — à revisiter si le poids total devient un problème
+réel en usage.

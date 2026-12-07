@@ -24,52 +24,45 @@ Les variables d'environnement passent par `astro:env` (schéma déclaré dans `e
 
 ## 1. Choréographie de la page d'accueil (le morceau délicat)
 
-Séquence complète, pensée pour un rendu fluide et pas "robotique" :
+**Révisé par la DA de Lucie (spec du 2026-12-04) : la lettre unique et ses six formes cliquables sont abandonnées.** La page d'accueil est désormais une longue page qu'on fait défiler, précédée d'une porte (mot de passe) et d'une animation d'ouverture en trois mouvements qui pose l'enveloppe dans le hero. Ce qui suit décrit l'implémentation réelle ; voir `src/scripts/opening-sequence.ts` pour le détail technique.
 
-1. **État initial** : photo du domaine en fond (légèrement floutée ou avec un léger effet Ken Burns très lent), enveloppe centrée avec une ombre portée douce, champ mot de passe qui apparaît au clic/hover sur l'enveloppe (pas affiché brutalement dès le chargement).
-2. **Mot de passe correct** → déclenche une timeline GSAP unique (`gsap.timeline()`) qui enchaîne, sans à-coups :
-   - Le rabat de l'enveloppe pivote (`rotateX` avec `transform-origin: top`, perspective CSS sur le parent) — pas un simple `display:none/block`.
-   - La lettre glisse hors de l'enveloppe (`translateY` + léger `scale` + `ease: "power3.out"`), jamais en `linear` (le linéaire, c'est ce qui donne le côté "robotique/old-school").
-   - La lettre se déplie/s'agrandit en plein écran. Deux options selon l'effort voulu :
-     - Simple et propre : `scale` + `width/height` avec `ease: "expo.inOut"`.
-     - Plus subtil (recommandé) : `clip-path` qui s'anime pour donner l'impression d'un papier qui se déplie, plutôt qu'un zoom brutal.
-   - Les 6 formes envoyées par Lucie (Présence, Infos pratiques, Dress code, Appareil photo, Programme, Invit) sortent de l'enveloppe et se posent sur la lettre en **stagger** (`gsap.to(items, { stagger: 0.08, ease: "back.out(1.2)" })`) — c'est ce léger décalage + easing "back" qui donne un rendu moderne et vivant, pas mécanique.
-   - Fondu très léger du fond (opacity + blur) pour faire ressortir la lettre au premier plan.
-3. Respecter `prefers-reduced-motion` : si activé, on saute directement à l'état final (enveloppe ouverte, contenu affiché) sans animation.
-4. Les 6 formes n'ont pas toutes le même comportement, précisé par Lucie :
-   - **Cliquables** (liens vers une autre page) : Présence → `/rsvp`, Infos pratiques → `/infos-pratiques`, Dress code → `/dress-code`, Appareil photo → `/a-venir`. Léger effet hover (scale 1.03, ombre) pour signaler que c'est cliquable.
-   - **Non cliquables** (Programme, Invit) : ce sont de simples visuels sur la lettre, pas des liens. Deux options :
-     - Les laisser purement décoratifs (aucune interaction) — le plus fidèle à la demande de Lucie ("juste des éléments simples").
-     - Ou, pour rester cohérent visuellement avec les 4 autres (même léger hover sur toutes les formes) sans créer de page dédiée : un clic ouvre une **modale/lightbox** qui affiche l'image en grand (le programme ou le carton d'invitation), sans navigation ni changement d'URL. À toi de trancher selon l'effet recherché — je te mets les deux pistes dans le prompt ci-dessous.
-5. Sur toutes les pages liées (`/rsvp`, `/infos-pratiques`, `/dress-code`, `/a-venir`), prévoir un bouton/lien discret de retour vers l'accueil (ex. en haut à gauche, style cohérent avec la charte du site) puisque Lucie veut pouvoir naviguer entre ces pages et revenir à l'accueil.
+1. **État initial (porte verrouillée)** : fond crème avec l'arche florale aquarellée (`ArcheFlorale.astro`, rastérisée depuis `Fichier 3.svg`) derrière l'enveloppe fermée, champ mot de passe. **À confirmer avec Lucie** : le brief d'origine attendait une photo du domaine en fond d'accueil ; la DA l'a remplacée par ce fond crème + arche, mais aucun arbitrage explicite n'a été tracé avec Lucie sur cet abandon — voir `docs/sources-lucie.md`, section « Ce qui manque encore ».
+2. **Mot de passe correct** → une timeline GSAP unique (`gsap.timeline()`), construite dans `opening-sequence.ts`, enchaîne trois mouvements sans à-coups :
+   - **Mouvement 1** : l'arche florale s'efface, l'enveloppe (déjà montée, invisible) apparaît en fondu.
+   - **Mouvement 2** : le rabat de l'enveloppe pivote (`rotateX`, `transform-origin: top`) et la carte sort de la pochette.
+   - **Mouvement 3** : l'enveloppe s'envole (FLIP) jusqu'à son emplacement réservé dans le hero, puis les sections de la page se révèlent.
+   - Aucun easing `linear` nulle part : c'est ce qui donnerait le rendu "robotique/old-school" qu'on veut éviter.
+3. Respecter `prefers-reduced-motion` : si activé, on saute directement à l'état final — page complète affichée, sans animation.
+4. **Les sept sections de la page** (voir §2) ne sont plus des "formes" sorties d'une enveloppe : ce sont des blocs de contenu empilés verticalement, chacun suivant un crop de `docs/sources/da/`, menant chacun vers sa page de détail existante via un lien (sauf la section RSVP, qui en plus de son lien porte l'appel à agir). Chaque page de détail revient à l'accueil.
+5. Sur toutes les pages liées (`/rsvp`, `/infos-pratiques`, `/dress-code`, `/a-venir`, `/programme`, `/dress-code`), un lien de retour cohérent vers l'accueil est prévu.
 
 ---
 
 ## 2. Structure de pages
 
 ```
-/                → page d'accueil (enveloppe + mot de passe + hub des formes)
-/rsvp            → formulaire de confirmation (lien depuis la forme "Présence")
-/infos-pratiques → infos pratiques + liste d'hébergements à proximité (lien depuis "Infos pratiques")
-/dress-code      → dress code (lien depuis "Dress code")
-/a-venir         → page d'attente pour les photos du mariage, publiées après coup (lien depuis "Appareil photo")
+/                → page d'accueil : porte (mot de passe) + animation d'ouverture + 7 sections défilantes
+/rsvp            → formulaire de confirmation (lien depuis la section RSVP)
+/infos-pratiques → infos pratiques + liste d'hébergements à proximité (lien depuis la section Infos pratiques)
+/dress-code      → dress code (lien depuis la section Dress code)
+/programme       → programme du week-end (lien depuis la section Programme)
+/a-venir         → page d'attente pour les photos du mariage, publiées après coup (lien depuis la section Photos)
 ```
 
-"Programme" et "Invit" ne sont pas des pages : ce sont les 2 formes non cliquables (voir §1.4), affichées directement sur la lettre de l'accueil, en modale le cas échéant.
+Les sept sections de l'accueil, dans leur ordre d'affichage, sont `Hero`, `InfosPratiquesSection`, `DomaineVerdeBand`, `PhotosSection`, `ProgrammeSection`, `DressCodeSection`, `RsvpSection` (voir `src/pages/partials/lettre.astro`, qui les assemble). `DomaineVerdeBand` est purement illustratif, sans lien.
 
-Un composant `src/components/BackToHome.astro` (ou intégré dans un layout dédié `PageLayout.astro`) est à prévoir pour les 4 pages liées, afin d'offrir un retour cohérent vers `/`.
+Le retour vers `/` depuis chaque page liée est assuré par le layout partagé (pas de formes "Programme"/"Invit" non cliquables : ce concept n'existe plus).
 
 ---
 
-## 2bis. Organisation des assets (formes reçues de Lucie)
+## 2bis. Organisation des assets
 
-Toutes les formes ont un fond transparent, pensées pour être posées sur la lettre. Le pipeline retenu sépare la source de ce que consomme le build :
+**Les six "formes" (`presence.png`, `infos-pratiques.png`, `dress-code.png`, `appareil-photo.png`, `programme.png`, `invit.png`) ont disparu avec la lettre (§1) : `src/assets/images/shapes/` a été supprimé en tâche 11.** Les visuels de la DA de Lucie (arche florale, coin de roses, enveloppe, etc.) vivent désormais sous `src/assets/images/da/` et `src/assets/images/envelope/`, voir `docs/sources-lucie.md`. Ce qui suit, sur le pipeline de préparation, reste valable pour l'enveloppe et les visuels encore en service :
 
 ```
 assets-source/            visuels reçus de Lucie, jamais modifiés (source de vérité)
-  shapes/                   presence.png, infos-pratiques.png, dress-code.png,
-                            appareil-photo.png, programme.png, invit.png
   envelope/                 enveloppe-fermee.png, enveloppe-ouverte.png
+  da/                       visuels de la DA (dont les rastérisations SVGO→PNG, voir docs/sources-lucie.md)
 
 src/assets/images/        régénéré par scripts/prepare_assets.py, consommé par astro:assets
 ```
@@ -82,14 +75,7 @@ python scripts/prepare_assets.py
 
 ⚠️ `enveloppe-fermee.png` embarque aussi une **ombre portée claire incrustée** dans le PNG (15 % du visuel, beige). Elle passe pour une ombre sur fond blanc, mais devient un halo blanc sur le fond sombre de l'accueil. Le script la retire (seuillage du canal alpha, voir `ALPHA_CUTOFFS`) et `Envelope.astro` la remplace par une vraie ombre CSS sombre, qui reste correcte quel que soit le fond.
 
-Le fichier "programme" et "invit" contiennent déjà le texte final — ce sont donc des visuels figés, pas des composants à re-designer. Contenu confirmé en les ouvrant :
-
-- **programme** : *Samedi* 15h ouverture des portes du domaine, 16h début de la cérémonie, 17h30 photos de groupe, 18h15 vin d'honneur, 20h15 repas, soirée dansante. *Dimanche* 11h brunch.
-- **invit** : « Lucie et Lucas sont heureux de vous inviter à célébrer leur union au Domaine Verdé, dans la forêt Royale de Vacquiers (31340) — 31.07.2027 ».
-
-⚠️ Les mariés sont donc **Lucie et Lucas** (LUcie + LUcas = LULU), pas « Ludo ».
-
-Pour "Infos pratiques" et "Dress code", le texte n'est pas encore fourni par Lucie : ne pas bloquer le développement dessus, avancer avec une structure de titres à compléter.
+⚠️ Les mariés sont **Lucie et Lucas** (LUcie + LUcas = LULU), pas « Ludo ». Le contenu "programme" et "invit" des anciennes formes vit maintenant dans les composants dédiés (`ProgrammeSection.astro`, page `/programme`, `Hero.astro`) ; "Infos pratiques" et "Dress code" ont depuis reçu leur texte définitif de Lucie, repris dans `docs/sources-lucie.md`.
 
 ### Poids des images : rien à faire à la main
 
