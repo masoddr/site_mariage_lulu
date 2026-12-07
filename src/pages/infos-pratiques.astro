@@ -1,10 +1,21 @@
 ---
+import ScriptTitle from '../components/da/ScriptTitle.astro';
+import TitreInfosPratiques from '../components/da/art/TitreInfosPratiques.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 ---
 
 <PageLayout title="Infos pratiques">
+  <ScriptTitle
+    slot="heading"
+    label="Infos Pratiques"
+    as="h1"
+    class="w-[min(80vw,26rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <TitreInfosPratiques />
+  </ScriptTitle>
+
   <section>
-    <h2 class="title text-2xl text-forest sm:text-3xl">Horaires &amp; arrivée</h2>
+    <h2 class="text-2xl tracking-wide text-forest sm:text-3xl">Horaires &amp; arrivée</h2>
     <p class="mt-3 text-forest/80">
       Le domaine ouvrira ses portes à 15h, où des rafraîchissements vous attendront
       jusqu'au début de la cérémonie, qui commencera à 16h.
@@ -21,7 +32,7 @@ import PageLayout from '../layouts/PageLayout.astro';
   </section>
 
   <section class="mt-10">
-    <h2 class="title text-2xl text-forest sm:text-3xl">Au menu !</h2>
+    <h2 class="text-2xl tracking-wide text-forest sm:text-3xl">Au menu !</h2>
     <p class="mt-3 text-forest/80">
       Pour le repas, nous avons opté pour un food truck qui vous proposera des
       pâtes ou des gnocchis, accompagnés de la sauce de votre choix.
@@ -38,7 +49,7 @@ import PageLayout from '../layouts/PageLayout.astro';
   </section>
 
   <section class="mt-10">
-    <h2 class="title text-2xl text-forest sm:text-3xl">Où dormir ?</h2>
+    <h2 class="text-2xl tracking-wide text-forest sm:text-3xl">Où dormir ?</h2>
     <p class="mt-3 text-forest/80">
       Le domaine est niché au cœur d'une forêt, et vous pourrez tout à fait
       planter votre tente sur place pour profiter de la soirée sans vous soucier
@@ -57,7 +68,7 @@ import PageLayout from '../layouts/PageLayout.astro';
   </section>
 
   <section class="mt-10">
-    <h2 class="title text-2xl text-forest sm:text-3xl">Confirmation de présence</h2>
+    <h2 class="text-2xl tracking-wide text-forest sm:text-3xl">Confirmation de présence</h2>
     <p class="mt-3 text-forest/80">
       Pour nous aider à organiser cette belle journée au mieux, merci de
       confirmer votre présence avant la fin du mois de mars, en remplissant le{' '}

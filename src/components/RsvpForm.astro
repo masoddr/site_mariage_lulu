@@ -193,7 +193,9 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
 
 {/* Replaces the form once the answer is in; never shown on a failed send. */}
 <div data-rsvp-success hidden class="max-w-xl">
-  <p class="title text-2xl text-forest">Merci, c'est noté !</p>
+  {/* Not `.title`: Billa Mount has no accented glyph, so "noté" would render
+      its "é" in the fallback serif mid-word. */}
+  <p class="text-2xl tracking-wide text-forest">Merci, c'est noté !</p>
   <p class="mt-3 text-forest/80" data-rsvp-success-detail></p>
   <p class="mt-6 text-forest/80">
     Une erreur dans votre réponse ? Écrivez-nous, on corrigera à la main.

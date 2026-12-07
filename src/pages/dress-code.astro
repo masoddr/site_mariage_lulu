@@ -2,10 +2,21 @@
 import { Image } from 'astro:assets';
 
 import couleurs from '../assets/images/dress-code/couleurs.png';
+import ScriptTitle from '../components/da/ScriptTitle.astro';
+import TitreDressCode from '../components/da/art/TitreDressCode.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 ---
 
 <PageLayout title="Dress code">
+  <ScriptTitle
+    slot="heading"
+    label="Dress Code"
+    as="h1"
+    class="w-[min(75vw,24rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <TitreDressCode />
+  </ScriptTitle>
+
   <!--
     The artwork is scanned watercolour on opaque white paper. `multiply` drops
     that white onto the ivory background while keeping the paper grain, which a

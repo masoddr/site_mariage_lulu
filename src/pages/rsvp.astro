@@ -1,9 +1,25 @@
 ---
 import RsvpForm from '../components/RsvpForm.astro';
+import ScriptTitle from '../components/da/ScriptTitle.astro';
+import CartoucheRsvp from '../components/da/art/CartoucheRsvp.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 ---
 
 <PageLayout title="Présence" heading="Confirmer votre présence">
+  {/*
+    `CartoucheRsvp` bakes the "Confirmez votre présence ici" calligraphy into
+    its own paths, so it is both the frame and the lettering — the same
+    artwork the home page's RSVP section uses.
+  */}
+  <ScriptTitle
+    slot="heading"
+    label="Confirmez votre présence ici"
+    as="h1"
+    class="mx-auto w-[min(70vw,16rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <CartoucheRsvp />
+  </ScriptTitle>
+
   <p class="text-forest/80">
     Pour nous aider à organiser cette belle journée au mieux, merci de confirmer
     votre présence avant la fin du mois de mars.

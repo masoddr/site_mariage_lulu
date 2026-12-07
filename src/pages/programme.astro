@@ -1,4 +1,6 @@
 ---
+import ScriptTitle from '../components/da/ScriptTitle.astro';
+import TitreProgramme from '../components/da/art/TitreProgramme.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 
 /** Un jour du week-end et sa suite d'étapes, dans l'ordre chronologique. */
@@ -24,6 +26,15 @@ const days = [
 ---
 
 <PageLayout title="Programme">
+  <ScriptTitle
+    slot="heading"
+    label="Programme"
+    as="h1"
+    class="w-[min(70vw,22rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <TitreProgramme />
+  </ScriptTitle>
+
   {
     days.map((day) => (
       <section class="mt-10 first:mt-0">

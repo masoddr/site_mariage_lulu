@@ -1,8 +1,19 @@
 ---
+import ScriptTitle from '../components/da/ScriptTitle.astro';
+import TitrePhotos from '../components/da/art/TitrePhotos.astro';
 import PageLayout from '../layouts/PageLayout.astro';
 ---
 
 <PageLayout title="À venir" heading="Les photos, bientôt">
+  <ScriptTitle
+    slot="heading"
+    label="Photos"
+    as="h1"
+    class="w-[min(60vw,18rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <TitrePhotos />
+  </ScriptTitle>
+
   <p class="text-forest/70">
     Les photos du mariage seront publiées ici après le jour J.
   </p>

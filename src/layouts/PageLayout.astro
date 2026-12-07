@@ -17,7 +17,21 @@ const { title, heading = title, description } = Astro.props;
   <div class="mx-auto flex min-h-dvh max-w-3xl flex-col px-6 py-8 sm:px-10">
     <header class="mb-12">
       <BackToHome />
-      <h1 class="mt-8 title text-4xl text-forest sm:text-5xl">{heading}</h1>
+
+      {/*
+        Billa Mount, the display font Lucie chose, carries no accented glyph
+        at all — 149 glyphs, basic Latin only. A heading like "Confirmer
+        votre présence" therefore rendered its "é" in the fallback serif,
+        mid-word. So pages pass Lucie's own calligraphy through the
+        `heading` slot instead: real drawn lettering, accents included, and
+        the same artwork the home page already uses for that section. The
+        text `heading` stays as the fallback for any page without artwork.
+      */}
+      <div class="mt-8">
+        <slot name="heading">
+          <h1 class="title text-4xl text-forest sm:text-5xl">{heading}</h1>
+        </slot>
+      </div>
     </header>
 
     <main class="flex-1">
