@@ -2,7 +2,6 @@
 import CartoucheRsvp from '../da/art/CartoucheRsvp.astro';
 import CleEtiquette from '../da/art/CleEtiquette.astro';
 import CoinRoses from '../da/art/CoinRoses.astro';
-import SectionLink from '../da/SectionLink.astro';
 import ScriptTitle from '../da/ScriptTitle.astro';
 
 /*
@@ -40,37 +39,36 @@ import ScriptTitle from '../da/ScriptTitle.astro';
   </div>
 
   <div class="relative mx-auto aspect-[1108.44/1539.27] w-[min(88vw,22rem)]">
-    <ScriptTitle
-      label="Confirmez votre présence ici"
-      class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
-    >
-      <CartoucheRsvp />
-    </ScriptTitle>
-
-    {/* Exact DA deadline (devbook §8, verbatim), in the blank lower portion
-        of the cartouche, below the baked-in calligraphy. */}
-    <p
-      class="absolute inset-x-[16%] top-[61%] text-center text-sm text-ink-brown/80"
-    >
-      Avant le 31/03/2027
-    </p>
-
     {/*
-      The single most important link on the page: styled as a button
-      rather than the subtle inline treatment the other five sections use.
-      Wrapped in a centring div because `SectionLink`'s own `inline-flex`
-      ignores the absolute positioning's inset-x width.
+      The whole cartouche is the link, rather than a button sitting under it:
+      the artwork already says "Confirmez votre présence ici", so a separate
+      control would have repeated the same words twice in a row. The anchor
+      takes its accessible name from what it contains — the heading's
+      `aria-label` and the deadline below it.
     */}
-    <div class="absolute inset-x-0 top-[70%] flex justify-center">
-      <SectionLink
-        href="/rsvp"
-        label="Confirmer ma présence"
-        class="rounded-full border border-ink-brown px-6 py-2.5 text-base font-semibold uppercase tracking-wide text-ink-brown hover:bg-ink-brown/10 hover:opacity-100"
-      />
-    </div>
+    <a
+      href="/rsvp"
+      class="absolute inset-0 rounded-[4%] transition-transform hover:scale-[1.02] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink-brown motion-reduce:transition-none motion-reduce:hover:scale-100"
+    >
+      <ScriptTitle
+        label="Confirmez votre présence ici"
+        class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
+      >
+        <CartoucheRsvp />
+      </ScriptTitle>
+
+      {/* Exact DA deadline (devbook §8, verbatim), in the blank lower portion
+          of the cartouche, below the baked-in calligraphy. */}
+      <p
+        class="absolute inset-x-[16%] top-[61%] text-center text-sm text-ink-brown/80"
+      >
+        Avant le 31/03/2027
+      </p>
+    </a>
 
     {/* Key on an "L" luggage tag, overlapping the cartouche's bottom-right
-        corner — decorative flourish, not load-bearing information. */}
+        corner — decorative flourish, not load-bearing information. Kept
+        outside the anchor so it stays out of the link's accessible name. */}
     <div
       aria-hidden="true"
       class="absolute -bottom-[6%] -right-[10%] w-[34%] [&_svg]:h-auto [&_svg]:w-full"
