@@ -93,7 +93,7 @@ async function openEnvelope(slot: HTMLElement): Promise<void> {
 
 function wirePasswordForm(): void {
   const form = document.querySelector<HTMLFormElement>('[data-password-form]');
-  const slot = document.querySelector<HTMLElement>('[data-letter-slot]');
+  const slot = document.querySelector<HTMLElement>('[data-sections]');
   if (!form || !slot) {
     return;
   }
@@ -152,7 +152,7 @@ export function initHomePage(mode: HomeMode): void {
     return;
   }
 
-  const slot = document.querySelector<HTMLElement>('[data-letter-slot]');
+  const slot = document.querySelector<HTMLElement>('[data-sections]');
   if (!slot) {
     return;
   }

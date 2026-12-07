@@ -30,55 +30,63 @@ const replay = Astro.url.searchParams.has('animation');
 
 const mode: HomeMode = !unlocked ? 'locked' : replay ? 'replay' : 'open';
 
-// The sequence is about to run, so the letter must start hidden. Doing it with
-// an inline style rather than from JS avoids a flash of the open letter.
+// The sequence is about to run, so the sections must start hidden. Doing it
+// with an inline style rather than from JS avoids a flash of the open page.
 const willAnimate = mode !== 'open';
+
+// Only a locked visitor sees the password gate.
+const showGate = mode === 'locked';
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
 
 <BaseLayout title="Accueil">
-  <div data-home data-mode={mode}>
+  <div data-home data-mode={mode} class="bg-cream">
     {/*
-      Placeholder backdrop, repainted plain cream per the DA (Task 4). Swap
-      for the estate photo, with the slow Ken Burns effect of devbook §1.1,
-      once Lucie provides it. Task 10 removes this element entirely once the
-      opening sequence stops needing `[data-backdrop]`; keep the hook intact
-      until then.
-    */}
-    <div data-backdrop class="fixed inset-0 -z-10 bg-cream" aria-hidden="true"></div>
+      The envelope stage is mounted in EVERY mode, because the envelope is
+      the hero's artwork in the final state, not just a prop of the opening
+      animation: `[data-hero-envelope-slot]` is an empty box that only ever
+      gets filled by the envelope being moved into it (see the contract in
+      `Hero.astro`). Rendering the stage only while animating left an
+      already-unlocked visitor looking at a hole in the hero.
 
-    {
-      willAnimate && (
-        <div
-          data-envelope-stage
-          class="fixed inset-0 z-10 flex flex-col items-center justify-center gap-10 px-6"
-        >
-          {/*
-            Ruling R-5: the DA's locked screen shows no envelope, only the
-            floral arch. But the element must stay mounted — `readScene()`
-            requires it, and `playOpeningSequence` measures its height to
-            scale the card travel, so it needs a real bounding box. While
-            locked it is therefore taken out of the flex flow and faded to
-            zero rather than removed: layout stays centred on the gate, the
-            measurement still works, and Task 10's first movement has an
-            element to reveal. The envelope is artwork, not information, so
-            its presence in the locked page source leaks nothing.
-          */}
-          <div
-            class={
-              mode === 'locked'
-                ? 'pointer-events-none absolute left-1/2 w-full max-w-md -translate-x-1/2 opacity-0'
-                : 'contents'
-            }
-            aria-hidden={mode === 'locked' ? 'true' : undefined}
-          >
-            <Envelope class="w-full max-w-md" />
-          </div>
-          {mode === 'locked' && <PasswordGate />}
-        </div>
-      )
-    }
+      In `open` mode the stage therefore starts `visibility:hidden` and
+      `pointer-events-none`: `jumpToOpenState` moves the envelope into the
+      hero slot — where it inherits the slot's visibility — and hides what
+      is left of the stage, all before the first paint the user can notice,
+      so the centred envelope never flashes.
+    */}
+    <div
+      data-envelope-stage
+      class:list={[
+        'fixed inset-0 z-10 flex flex-col items-center justify-center gap-10 px-6',
+        !willAnimate && 'pointer-events-none',
+      ]}
+      style={!willAnimate ? 'visibility:hidden' : undefined}
+    >
+      {/*
+        Ruling R-5: the DA's locked screen shows no envelope, only the
+        floral arch. But the element must stay mounted — `readScene()`
+        requires it, and `playOpeningSequence` measures its height to
+        scale the card travel, so it needs a real bounding box. While
+        locked it is therefore taken out of the flex flow and faded to
+        zero rather than removed: layout stays centred on the gate, the
+        measurement still works, and Task 10's first movement has an
+        element to reveal. The envelope is artwork, not information, so
+        its presence in the locked page source leaks nothing.
+      */}
+      <div
+        class={
+          showGate
+            ? 'pointer-events-none absolute left-1/2 w-full max-w-md -translate-x-1/2 opacity-0'
+            : 'contents'
+        }
+        aria-hidden={showGate ? 'true' : undefined}
+      >
+        <Envelope class="w-full max-w-md" />
+      </div>
+      {showGate && <PasswordGate />}
+    </div>
 
     {/*
       Now a container in the document flow, not a `fixed inset-0` overlay: the
