@@ -151,6 +151,34 @@ describe('home page password gate', () => {
 });
 
 /*
+  `/partials/lettre` is the route that actually serves the protected section
+  markup to the browser: `unlock.ts` fetches it client-side right after a
+  correct password, and `index.astro` never renders the sections itself for
+  that flow. The 403 check inside the partial (ruling: see its own header
+  comment) was previously untested — only `/` was covered above — so a
+  regression there would leak section content through this second entry
+  point with nothing to catch it.
+*/
+describe('the lettre partial', () => {
+  it('refuses a visitor without a session', async () => {
+    const response = await fetch(`${origin}/partials/lettre`);
+    expect(response.status).toBe(403);
+  });
+
+  it('serves the section content to a visitor holding a valid session', async () => {
+    const token = await createSessionToken(password);
+    const response = await fetch(`${origin}/partials/lettre`, {
+      headers: { cookie: `${SESSION_COOKIE}=${token}` },
+    });
+    expect(response.status).toBe(200);
+    const html = await response.text();
+    for (const copy of SECTION_COPY) {
+      expect(html, `lettre partial is missing ${copy}`).toContain(copy);
+    }
+  });
+});
+
+/*
   The hero reserves an EMPTY box for the envelope (`Hero.astro`'s contract):
   nothing is ever rendered inside it, because the envelope is moved there by
   `opening-sequence.ts`. That makes the envelope's presence in the page a

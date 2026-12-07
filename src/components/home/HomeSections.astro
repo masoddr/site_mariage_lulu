@@ -1,0 +1,25 @@
+---
+import DomaineVerdeBand from './DomaineVerdeBand.astro';
+import DressCodeSection from './DressCodeSection.astro';
+import Hero from './Hero.astro';
+import InfosPratiquesSection from './InfosPratiquesSection.astro';
+import PhotosSection from './PhotosSection.astro';
+import ProgrammeSection from './ProgrammeSection.astro';
+import RsvpSection from './RsvpSection.astro';
+
+/*
+  The seven sections of the DA, in order. Rendered from both `index.astro`
+  (behind `{unlocked && ...}`) and `partials/lettre.astro` (behind its own
+  403 guard) — extracted here so the list of sections exists in exactly one
+  place; adding, removing or reordering a section means editing this file
+  only.
+*/
+---
+
+<Hero />
+<InfosPratiquesSection />
+<DomaineVerdeBand />
+<PhotosSection />
+<ProgrammeSection />
+<DressCodeSection />
+<RsvpSection />

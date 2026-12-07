@@ -1,13 +1,7 @@
 ---
 import { SITE_PASSWORD } from 'astro:env/server';
 
-import DomaineVerdeBand from '../../components/home/DomaineVerdeBand.astro';
-import DressCodeSection from '../../components/home/DressCodeSection.astro';
-import Hero from '../../components/home/Hero.astro';
-import InfosPratiquesSection from '../../components/home/InfosPratiquesSection.astro';
-import PhotosSection from '../../components/home/PhotosSection.astro';
-import ProgrammeSection from '../../components/home/ProgrammeSection.astro';
-import RsvpSection from '../../components/home/RsvpSection.astro';
+import HomeSections from '../../components/home/HomeSections.astro';
 import { SESSION_COOKIE, isSessionTokenValid } from '../../lib/session';
 
 // Rendered on demand, and returned as a bare fragment rather than a document.
@@ -33,14 +27,9 @@ Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
 {/*
-  The seven sections of the DA, in order. This is the only place their markup
-  can enter the response: a locked visitor never gets this partial (403
-  above), so the content cannot leak into the locked page's source.
+  The seven sections of the DA, shared with `index.astro` via `HomeSections`.
+  This is the only ROUTE their markup can enter through directly: a locked
+  visitor never gets this partial (403 above), so the content cannot leak
+  into the locked page's source.
 */}
-<Hero />
-<InfosPratiquesSection />
-<DomaineVerdeBand />
-<PhotosSection />
-<ProgrammeSection />
-<DressCodeSection />
-<RsvpSection />
+<HomeSections />

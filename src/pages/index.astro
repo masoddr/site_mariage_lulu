@@ -3,13 +3,7 @@ import { SITE_PASSWORD } from 'astro:env/server';
 
 import Envelope from '../components/Envelope.astro';
 import PasswordGate from '../components/PasswordGate.astro';
-import DomaineVerdeBand from '../components/home/DomaineVerdeBand.astro';
-import DressCodeSection from '../components/home/DressCodeSection.astro';
-import Hero from '../components/home/Hero.astro';
-import InfosPratiquesSection from '../components/home/InfosPratiquesSection.astro';
-import PhotosSection from '../components/home/PhotosSection.astro';
-import ProgrammeSection from '../components/home/ProgrammeSection.astro';
-import RsvpSection from '../components/home/RsvpSection.astro';
+import HomeSections from '../components/home/HomeSections.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SESSION_COOKIE, isSessionTokenValid } from '../lib/session';
 import type { HomeMode } from '../scripts/unlock';
@@ -113,19 +107,7 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       reload; that route and its session check stay.
     */}
     <div data-sections style={willAnimate ? 'visibility:hidden' : undefined}>
-      {
-        unlocked && (
-          <>
-            <Hero />
-            <InfosPratiquesSection />
-            <DomaineVerdeBand />
-            <PhotosSection />
-            <ProgrammeSection />
-            <DressCodeSection />
-            <RsvpSection />
-          </>
-        )
-      }
+      {unlocked && <HomeSections />}
     </div>
   </div>
 </BaseLayout>
