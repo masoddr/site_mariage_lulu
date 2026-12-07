@@ -77,21 +77,47 @@ import TitreLucieLucas from '../da/art/TitreLucieLucas.astro';
   </div>
 
   {/*
-    The envelope's resting place. Task 10 measures this box and the stage
-    envelope's box to run the FLIP tween between them, then parks the real
-    `Envelope.astro` instance here — nothing is rendered inside it now.
+    The envelope's resting place — nothing is rendered inside it now.
+
+    CONTRACT FOR TASK 10: this box is the **outer `Envelope.astro` wrapper**
+    — the element that receives the component's `class` prop — and NOT the
+    inner `[data-envelope]` artwork. Measure and fly that outer element.
+
+    The wrapper is chosen over `[data-envelope]` because it is the element
+    the parent sizes, and because it rigidly encloses everything: the
+    artwork, the `pt-[55%]` headroom the flap swings into, and the travel of
+    the card rising out of the pocket. Matching the wrapper therefore makes
+    the artwork inside land correctly for free, whereas matching only
+    `[data-envelope]` would leave that headroom unaccounted for in the hero's
+    layout and let the open flap collide with the polaroid above.
+
+    The ratio is derived from `Envelope.astro`, not guessed. That wrapper is
+    `width : (0.55 x width + body image height)`, i.e.
+    585 : (585 x 0.55 + 471) = 585 : 792.75 = 2340 : 3171, where 585x471 is
+    `enveloppe-fermee-corps.png`'s native size and 55% is the flap headroom.
+    Confirmed against a real mounted Envelope at this slot's width:
+    385.90 x 522.91 px, ratio 0.7380 — see task-5-report.md.
   */}
   <div
     data-hero-envelope-slot
-    class="absolute left-[21%] top-[24%] w-[67%] aspect-[480/590]"
+    class="absolute left-[21%] top-[24%] aspect-[2340/3171] w-[67%]"
   >
   </div>
 
   {/*
     Golden "31 Juillet 2027" pastille. Bottom-left, overlapping the envelope's
     bottom-left corner.
+
+    `PastilleDate` is bare SVG path data with no `<title>` and no role of its
+    own, so the wedding date would be silent to assistive tech without this
+    wrapper. It is the page's most load-bearing fact — it gets a real
+    accessible name, never `aria-hidden`.
   */}
-  <div class="absolute bottom-[16%] left-[8%] w-[36%]" aria-hidden="true">
+  <div
+    role="img"
+    aria-label="31 Juillet 2027"
+    class="absolute bottom-[16%] left-[8%] w-[36%]"
+  >
     <PastilleDate />
   </div>
 
