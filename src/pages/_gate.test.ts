@@ -149,3 +149,27 @@ describe('home page password gate', () => {
     expect(index).toMatch(/export const prerender = false/);
   });
 });
+
+/*
+  The hero reserves an EMPTY box for the envelope (`Hero.astro`'s contract):
+  nothing is ever rendered inside it, because the envelope is moved there by
+  `opening-sequence.ts`. That makes the envelope's presence in the page a
+  precondition of the hero being complete, in every mode — including `open`,
+  where nothing animates and `jumpToOpenState` simply drops it into the slot.
+
+  An earlier version of `index.astro` mounted the stage only when the opening
+  sequence was going to run (`willAnimate`), so a returning, already-unlocked
+  visitor landed on a hero with a hole in it. Like the gate property above
+  this is a property of the response, so it is tested the same way.
+*/
+describe('the envelope the hero slot expects', () => {
+  it('is mounted for an already-unlocked visitor, who sees no animation', async () => {
+    const html = await fetchHome(true);
+    expect(html, 'the hero reserved no box for the envelope').toContain(
+      'data-hero-envelope-slot',
+    );
+    for (const hook of ['data-envelope-stage', 'data-envelope-flap', 'data-envelope-card']) {
+      expect(html, `open-mode response is missing ${hook}`).toContain(hook);
+    }
+  });
+});

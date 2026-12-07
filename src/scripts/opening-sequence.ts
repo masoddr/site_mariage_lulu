@@ -31,25 +31,32 @@ export interface SceneElements {
   /** The artwork inside the flap, which carries the brightness. */
   flapFace: HTMLElement;
   card: HTMLElement;
-  form: HTMLElement | null;
+  /*
+    No `form` field: the password form is no longer animated on its own. It
+    is a child of the gate root, and movement 1 fades that root as a whole,
+    so the form travels with its arch and its calligraphy.
+  */
   /** Container of the page's sections; revealed once the envelope lands. */
   sections: HTMLElement;
   /** Empty box in the hero reserved for the envelope (Task 5's FLIP target). */
   heroSlot: HTMLElement;
 }
 
-/** Tunables that differ between a phone and a desktop. */
+/**
+ * Durations of the two phases that differ between a phone and a desktop.
+ *
+ * Only the flap and the card are tuned per device: they are the one stretch
+ * of the choreography whose pace has to feel the same on a small screen,
+ * where the same motion covers far less distance. The arch cross-fade and
+ * the flight into the hero use fixed durations.
+ */
 interface Tempo {
   flap: number;
   card: number;
-  unfold: number;
-  stagger: number;
-  /** Backdrop blur is expensive to composite on mobile GPUs, so it is dropped. */
-  blurPx: number;
 }
 
-const DESKTOP_TEMPO: Tempo = { flap: 1.05, card: 0.95, unfold: 1.0, stagger: 0.08, blurPx: 7 };
-const MOBILE_TEMPO: Tempo = { flap: 0.8, card: 0.7, unfold: 0.75, stagger: 0.05, blurPx: 0 };
+const DESKTOP_TEMPO: Tempo = { flap: 1.05, card: 0.95 };
+const MOBILE_TEMPO: Tempo = { flap: 0.8, card: 0.7 };
 
 /** How far the card rises, as a fraction of the envelope height. */
 const CARD_RISE_RATIO = 0.62;
@@ -147,7 +154,6 @@ export function readScene(root: ParentNode = document): SceneElements | null {
     flap,
     flapFace,
     card,
-    form: root.querySelector<HTMLElement>('[data-password-form]'),
     sections,
     heroSlot,
   };
