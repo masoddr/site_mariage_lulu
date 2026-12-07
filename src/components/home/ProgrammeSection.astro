@@ -1,0 +1,55 @@
+---
+import CartoucheCreme from '../da/art/CartoucheCreme.astro';
+import FondRaye from '../da/art/FondRaye.astro';
+import SectionLink from '../da/SectionLink.astro';
+import ScriptTitle from '../da/ScriptTitle.astro';
+import TitreProgramme from '../da/art/TitreProgramme.astro';
+
+/*
+  Devbook, `docs/sources/da/5-programme.jpg`: a full-width cream/butter
+  striped background with a cream cartouche shape centred on top, title and
+  extract inside it. The crop repeats the Infos Pratiques paragraph
+  verbatim under this title — a known draft artefact (see the brief) — so
+  the extract here instead summarises Saturday's big steps from
+  `docs/sources-lucie.md`; the full hour-by-hour plus Sunday stay on
+  `/programme`.
+*/
+---
+
+<section class="relative overflow-hidden bg-cream py-20">
+  {/* Full-width striped band, behind everything else in this section. */}
+  <div
+    aria-hidden="true"
+    class="absolute inset-x-0 top-0 mx-auto w-full [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <FondRaye />
+  </div>
+
+  <div class="relative mx-auto aspect-[1286.02/1785.88] w-[min(88vw,22rem)] px-6">
+    {/* Cream cartouche shape, holding the title and extract. */}
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
+    >
+      <CartoucheCreme />
+    </div>
+
+    <div class="absolute inset-[12%] flex flex-col items-center gap-6 text-center">
+      <ScriptTitle
+        label="Programme"
+        class="w-[75%] [&_svg]:h-auto [&_svg]:w-full"
+      >
+        <TitreProgramme />
+      </ScriptTitle>
+
+      {/* Extract: docs/sources-lucie.md, mail "les textes définitifs",
+          §Programme > Samedi — the big steps only, no hour-by-hour detail. */}
+      <p class="text-sm text-ink-brown/80">
+        Samedi : ouverture des portes à 15h, cérémonie à 16h, puis vin
+        d'honneur, repas et soirée dansante.
+      </p>
+
+      <SectionLink href="/programme" label="Voir le programme complet" />
+    </div>
+  </div>
+</section>

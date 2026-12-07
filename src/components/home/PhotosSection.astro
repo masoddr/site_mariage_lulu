@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+
+import appareilPhoto from '../../assets/images/da/appareil-photo.png';
+import CadreOrnemente from '../da/art/CadreOrnemente.astro';
+import SectionLink from '../da/SectionLink.astro';
+import ScriptTitle from '../da/ScriptTitle.astro';
+import TitrePhotos from '../da/art/TitrePhotos.astro';
+
+/*
+  Devbook, `docs/sources/da/4-photos.jpg`: a tall ornate frame holding, from
+  top to bottom, the calligraphic "Photos" title, the vintage camera, and the
+  DA's exact caption. Everything — title, camera, caption, link — sits inside
+  the frame as one stacked column, matching the crop's single vertical
+  composition rather than the frame being a background wash.
+*/
+---
+
+<section class="bg-cream px-6 py-20">
+  <div class="relative mx-auto aspect-[1399.68/1912.55] w-[min(90vw,24rem)]">
+    {/* Ornamental frame, decorative border around the content below. */}
+    <div
+      aria-hidden="true"
+      class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
+    >
+      <CadreOrnemente />
+    </div>
+
+    <div class="absolute inset-[8%] flex flex-col items-center gap-[6%] text-center">
+      <ScriptTitle label="Photos" class="w-[70%] [&_svg]:h-auto [&_svg]:w-full">
+        <TitrePhotos />
+      </ScriptTitle>
+
+      {/*
+        Box is 42% of a 24rem container at most = 10.1rem, rounded to 160px;
+        source is a 710x417 photo-like PNG so a 2x candidate stays cheap.
+      */}
+      <Image
+        src={appareilPhoto}
+        alt="Un appareil photo argentique vintage."
+        widths={[160, 320]}
+        sizes="(min-width: 24rem) 10rem, 42vw"
+        loading="lazy"
+        width={160}
+        class="h-auto w-[42%]"
+      />
+
+      {/* Exact DA phrase (devbook §4, verbatim). */}
+      <p class="text-sm text-ink-brown/80">
+        Toutes les photos seront à retrouver ici
+      </p>
+
+      <SectionLink href="/a-venir" label="Voir la page photos" class="mt-2" />
+    </div>
+  </div>
+</section>
