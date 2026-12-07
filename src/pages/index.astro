@@ -2,7 +2,6 @@
 import { SITE_PASSWORD } from 'astro:env/server';
 
 import Envelope from '../components/Envelope.astro';
-import Letter from '../components/Letter.astro';
 import PasswordGate from '../components/PasswordGate.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SESSION_COOKIE, isSessionTokenValid } from '../lib/session';
@@ -27,6 +26,26 @@ const mode: HomeMode = !unlocked ? 'locked' : replay ? 'replay' : 'open';
 // The sequence is about to run, so the letter must start hidden. Doing it with
 // an inline style rather than from JS avoids a flash of the open letter.
 const willAnimate = mode !== 'open';
+
+/*
+  The seven sections only ever enter this page's response through the
+  cookie-guarded partial (`src/pages/partials/lettre.astro`) — never through a
+  direct import here. `gate.test.ts` enforces that statically: it fails if
+  this file ever imports a section component by name. For an unlocked visitor
+  the content still needs to be present in the initial HTML (no flash while
+  `willAnimate` is false, and `replay` needs it in the DOM before the sequence
+  runs), so it is fetched server-side, forwarding the same cookie, rather than
+  rendered inline.
+*/
+let sectionsHtml = '';
+if (unlocked) {
+  const partialResponse = await fetch(new URL('/partials/lettre', Astro.url), {
+    headers: { cookie: Astro.request.headers.get('cookie') ?? '' },
+  });
+  if (partialResponse.ok) {
+    sectionsHtml = await partialResponse.text();
+  }
+}
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
@@ -75,17 +94,14 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
     }
 
     {/*
-      Sits above the envelope so the letter unfolds over it rather than below
-      the fold. While hidden by `visibility` it takes no pointer events, which
-      keeps the password field clickable.
+      Now a container in the document flow, not a `fixed inset-0` overlay: the
+      page is meant to be "one page you scroll, with links out to the other
+      pages", so the seven sections scroll natively with the rest of the
+      document instead of living in their own scroll region. While hidden by
+      `visibility` it takes no pointer events, which keeps the password field
+      clickable during the opening sequence.
     */}
-    <div
-      data-letter-slot
-      class="fixed inset-0 z-20 overflow-y-auto overscroll-contain px-4 py-10 sm:px-6"
-      style={willAnimate ? 'visibility:hidden' : undefined}
-    >
-      {unlocked && <Letter class="mx-auto max-w-5xl" />}
-    </div>
+    <div data-sections style={willAnimate ? 'visibility:hidden' : undefined} set:html={sectionsHtml} />
   </div>
 </BaseLayout>
 

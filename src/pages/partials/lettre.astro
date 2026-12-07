@@ -1,7 +1,13 @@
 ---
 import { SITE_PASSWORD } from 'astro:env/server';
 
-import Letter from '../../components/Letter.astro';
+import DomaineVerdeBand from '../../components/home/DomaineVerdeBand.astro';
+import DressCodeSection from '../../components/home/DressCodeSection.astro';
+import Hero from '../../components/home/Hero.astro';
+import InfosPratiquesSection from '../../components/home/InfosPratiquesSection.astro';
+import PhotosSection from '../../components/home/PhotosSection.astro';
+import ProgrammeSection from '../../components/home/ProgrammeSection.astro';
+import RsvpSection from '../../components/home/RsvpSection.astro';
 import { SESSION_COOKIE, isSessionTokenValid } from '../../lib/session';
 
 // Rendered on demand, and returned as a bare fragment rather than a document.
@@ -26,4 +32,15 @@ if (!unlocked) {
 Astro.response.headers.set('Cache-Control', 'no-store');
 ---
 
-<Letter class="mx-auto max-w-5xl" />
+{/*
+  The seven sections of the DA, in order. This is the only place their markup
+  can enter the response: a locked visitor never gets this partial (403
+  above), so the content cannot leak into the locked page's source.
+*/}
+<Hero />
+<InfosPratiquesSection />
+<DomaineVerdeBand />
+<PhotosSection />
+<ProgrammeSection />
+<DressCodeSection />
+<RsvpSection />
