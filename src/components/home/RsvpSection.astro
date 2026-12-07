@@ -1,0 +1,81 @@
+---
+import CartoucheRsvp from '../da/art/CartoucheRsvp.astro';
+import CleEtiquette from '../da/art/CleEtiquette.astro';
+import CoinRoses from '../da/art/CoinRoses.astro';
+import SectionLink from '../da/SectionLink.astro';
+import ScriptTitle from '../da/ScriptTitle.astro';
+
+/*
+  Devbook, `docs/sources/da/7-confirmez-presence.jpg`: the page's most
+  important call to action. Golden rose corners sit behind everything,
+  bottom-left and top-right, and a key on an "L" tag overlaps the cartouche's
+  bottom-right corner.
+
+  Unlike the other five sections, `CartoucheRsvp` is NOT a bare background
+  shape: its SVG paths already bake in the "Confirmez votre présence ici"
+  calligraphy (confirmed by rendering it in isolation — it carries no
+  separate title artwork to consume, unlike Infos Pratiques/Photos/
+  Programme/Dress Code). So it is itself the thing `ScriptTitle` wraps for an
+  accessible name, and the exact DA deadline plus the link are laid out
+  underneath it in percentages of the same box, in the blank lower portion
+  the crop leaves for them.
+*/
+---
+
+<section class="relative overflow-hidden bg-cream px-6 py-20">
+  {/* Golden rose corner, bottom-left, bleeding off the edge. */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-[4%] -left-[6%] w-[36%] opacity-80"
+  >
+    <CoinRoses />
+  </div>
+
+  {/* Golden rose corner, top-right, mirrored and bleeding off the edge. */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -right-[6%] -top-[4%] w-[30%] scale-x-[-1] opacity-80"
+  >
+    <CoinRoses />
+  </div>
+
+  <div class="relative mx-auto aspect-[1108.44/1539.27] w-[min(88vw,22rem)]">
+    <ScriptTitle
+      label="Confirmez votre présence ici"
+      class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
+    >
+      <CartoucheRsvp />
+    </ScriptTitle>
+
+    {/* Exact DA deadline (devbook §8, verbatim), in the blank lower portion
+        of the cartouche, below the baked-in calligraphy. */}
+    <p
+      class="absolute inset-x-[16%] top-[61%] text-center text-sm text-ink-brown/80"
+    >
+      Avant le 31/03/2027
+    </p>
+
+    {/*
+      The single most important link on the page: styled as a button
+      rather than the subtle inline treatment the other five sections use.
+      Wrapped in a centring div because `SectionLink`'s own `inline-flex`
+      ignores the absolute positioning's inset-x width.
+    */}
+    <div class="absolute inset-x-0 top-[70%] flex justify-center">
+      <SectionLink
+        href="/rsvp"
+        label="Confirmer ma présence"
+        class="rounded-full border border-ink-brown px-6 py-2.5 text-base font-semibold uppercase tracking-wide text-ink-brown hover:bg-ink-brown/10 hover:opacity-100"
+      />
+    </div>
+
+    {/* Key on an "L" luggage tag, overlapping the cartouche's bottom-right
+        corner — decorative flourish, not load-bearing information. */}
+    <div
+      aria-hidden="true"
+      class="absolute -bottom-[6%] -right-[10%] w-[34%] [&_svg]:h-auto [&_svg]:w-full"
+    >
+      <CleEtiquette />
+    </div>
+  </div>
+</section>

@@ -1,0 +1,79 @@
+---
+import { Image } from 'astro:assets';
+
+import couleurs from '../../assets/images/dress-code/couleurs.png';
+import CroquisEscalier from '../da/art/CroquisEscalier.astro';
+import CroquisFontaine from '../da/art/CroquisFontaine.astro';
+import SectionLink from '../da/SectionLink.astro';
+import ScriptTitle from '../da/ScriptTitle.astro';
+import TitreDressCode from '../da/art/TitreDressCode.astro';
+
+/*
+  Devbook, `docs/sources/da/6-dress-code.jpg`: the staircase sketch bleeds in
+  from the top-left behind the title, the fountain sketch bleeds in from the
+  bottom-right behind the extract, both taupe line-art watermarks rather than
+  carrying information themselves. The title sits top-right-of-centre, the
+  three colour swatches sit under "Couleurs à éviter :", and the extract runs
+  underneath.
+*/
+---
+
+<section class="relative overflow-hidden bg-cream px-6 py-20">
+  {/* Staircase watermark, bleeding off the top-left corner. */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -left-[8%] -top-[4%] w-[46%] opacity-40 [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <CroquisEscalier />
+  </div>
+
+  {/* Fountain watermark, bleeding off the bottom-right corner. */}
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-[6%] -right-[6%] w-[42%] opacity-40 [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <CroquisFontaine />
+  </div>
+
+  <div class="relative mx-auto max-w-xl text-center">
+    <ScriptTitle
+      label="Dress Code"
+      class="mx-auto w-[min(85vw,26rem)] [&_svg]:h-auto [&_svg]:w-full"
+    >
+      <TitreDressCode />
+    </ScriptTitle>
+
+    <p class="mt-8 text-sm uppercase tracking-wide text-ink-brown">
+      Couleurs à éviter :
+    </p>
+
+    {/*
+      The watercolour is a scan on opaque white paper (Ruling, see
+      `src/pages/dress-code.astro`): `mix-blend-multiply` drops that white
+      onto the cream background instead of showing a white rectangle.
+      Box is min(85vw, 26rem) wide; the swatches image is 1132x462, so a 2x
+      candidate of its 288px 1x box (576px) stays well under budget for a
+      JPEG-like watercolour photo.
+    */}
+    <Image
+      src={couleurs}
+      alt="Trois pastilles aquarellées : bleu ciel, vert olive, jaune beurre."
+      class="mx-auto mt-4 w-[min(80vw,18rem)] mix-blend-multiply"
+      widths={[288, 576]}
+      sizes="(min-width: 26rem) 18rem, 80vw"
+      loading="lazy"
+      width={288}
+    />
+
+    {/* Extract: docs/sources-lucie.md, mail "les textes définitifs",
+        §Dress code — both paragraphs, short enough to keep whole. */}
+    <p class="mt-8 text-ink-brown/80">
+      Le bleu ciel, le vert olive et le jaune beurre indiqués ci-dessus sont
+      les couleurs dédiées à la team d'honneur et aux témoins des mariés.
+      Pour les invités, n'hésitez pas à oser la couleur, qu'elle soit pastel
+      ou pétillante !
+    </p>
+
+    <SectionLink href="/dress-code" label="Voir le dress code" class="mt-8" />
+  </div>
+</section>
