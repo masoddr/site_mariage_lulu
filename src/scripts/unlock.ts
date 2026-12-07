@@ -79,16 +79,40 @@ async function submitPassword(password: string): Promise<{ ok: boolean; error?: 
   }
 }
 
-/** Reveal the letter and run the choreography. */
+/**
+ * Reveal the letter and run the choreography.
+ *
+ * `readScene()` can come back `null` if the injected markup is missing one of
+ * the seven hooks it requires (a future markup change, a partial that failed
+ * to load fully, etc.). That must never leave `[data-sections]` stuck at the
+ * `visibility:hidden` the server set — the worst acceptable outcome is "the
+ * animation didn't play", not "the page is blank with no error". So on a
+ * `null` scene this reveals the sections directly rather than returning.
+ */
 async function openEnvelope(slot: HTMLElement): Promise<void> {
   await waitForImages(slot);
   const scene = readScene();
   if (!scene) {
+    revealSectionsWithoutAnimation(slot);
     return;
   }
   // GSAP timelines are awaitable; `null` means motion is reduced and the scene
   // was snapped to its final state instead.
   await playOpeningSequence(scene);
+}
+
+/**
+ * Fallback used when the opening sequence cannot run at all: makes the
+ * sections visible with no animation and no envelope, so a guest who typed
+ * the correct password always sees the content instead of a blank page.
+ */
+function revealSectionsWithoutAnimation(slot: HTMLElement): void {
+  slot.style.removeProperty('visibility');
+  gsap.set(slot, { autoAlpha: 1 });
+  const stage = document.querySelector<HTMLElement>('[data-envelope-stage]');
+  if (stage) {
+    gsap.set(stage, { autoAlpha: 0, display: 'none' });
+  }
 }
 
 function wirePasswordForm(): void {
@@ -130,7 +154,18 @@ function wirePasswordForm(): void {
 
       setMessage(message, '');
       slot.innerHTML = await fetchLetter();
-      await openEnvelope(slot);
+
+      // From here on the content is already injected into the page: a throw
+      // past this point (e.g. GSAP choking on unexpected markup) is not a
+      // network failure, and must not be reported as one — that message
+      // would tell the guest to check their connection for content that is
+      // already sitting in the DOM, just not visible yet. So this gets its
+      // own fallback instead of falling into the network catch below.
+      try {
+        await openEnvelope(slot);
+      } catch {
+        revealSectionsWithoutAnimation(slot);
+      }
     } catch {
       setMessage(message, 'Connexion impossible. Vérifiez votre réseau.');
       rejectVisually(form);

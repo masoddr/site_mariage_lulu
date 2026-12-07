@@ -233,12 +233,24 @@ function flyEnvelopeHome(scene: SceneElements, onLanded: () => void): void {
   const envelopeOuter = envelopeOuterWrapper(scene);
   let flight: gsap.core.Tween | null = null;
 
+  // Shared by `onComplete` and `onReposition`'s own kill path, so the
+  // listeners cannot survive the flight: previously they were removed only
+  // inside `onComplete`, which never runs when the flight is killed from
+  // outside (e.g. the page navigating away mid-sequence), leaking a
+  // listener that would keep relaunching flights on an already-settled
+  // envelope.
+  const detach = (): void => {
+    window.removeEventListener('resize', onReposition);
+    window.removeEventListener('scroll', onReposition);
+  };
+
   const launch = (duration: number): void => {
     const from = envelopeOuter.getBoundingClientRect();
-    // Measured here, at launch time (and again on every resize) rather than
-    // once up front — the hero slot's position can change if the viewport
-    // is resized mid-flight, and this is the one call site both the first
-    // launch and every resize-triggered restart share.
+    // Measured here, at launch time (and again on every resize/scroll)
+    // rather than once up front — the hero slot's position can change if
+    // the viewport is resized, or simply scrolled, mid-flight (the document
+    // stays scrollable during the sequence), and this is the one call site
+    // every restart shares.
     const to = scene.heroSlot.getBoundingClientRect();
     const currentX = Number(gsap.getProperty(envelopeOuter, 'x')) || 0;
     const currentY = Number(gsap.getProperty(envelopeOuter, 'y')) || 0;
@@ -251,20 +263,28 @@ function flyEnvelopeHome(scene: SceneElements, onLanded: () => void): void {
       duration,
       ease: 'power3.inOut',
       onComplete: () => {
-        window.removeEventListener('resize', onResize);
+        detach();
         settleEnvelopeInHero(scene);
         onLanded();
       },
+      // Covers a kill from outside this function (e.g. the tween's owner
+      // tearing the page down mid-flight): `onComplete` never fires for a
+      // killed tween, so without this the listeners would outlive the
+      // flight. `onReposition` also kills the tween itself before
+      // relaunching, which runs this too, but `launch` re-attaches the
+      // listeners right after, so that path is unaffected.
+      onInterrupt: detach,
     });
   };
 
-  const onResize = (): void => {
+  const onReposition = (): void => {
     flight?.kill();
     launch(FLIP_RESIZE_DURATION);
   };
 
   launch(FLIP_DURATION);
-  window.addEventListener('resize', onResize);
+  window.addEventListener('resize', onReposition);
+  window.addEventListener('scroll', onReposition, { passive: true });
 }
 
 /**
