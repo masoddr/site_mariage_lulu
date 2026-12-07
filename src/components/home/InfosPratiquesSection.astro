@@ -4,11 +4,15 @@ import SectionLink from '../da/SectionLink.astro';
 import TitreInfosPratiques from '../da/art/TitreInfosPratiques.astro';
 
 /*
-  First signpost section (devbook, `docs/sources/da/2-infos-pratiques.jpg`):
-  calligraphic title over a short extract, cream background. The crop runs
-  the full opening-hours-and-menu text; this section keeps only the opening
-  and ceremony times (the hook), the rest — access, menu, lodging — lives on
-  `/infos-pratiques` behind the link below.
+  Calligraphic title over the full text, cream background
+  (`docs/sources/da/2-infos-pratiques.jpg`).
+
+  The section runs the same two blocks the crop does — arrival and menu — in
+  full rather than as a teaser, at Massyl's request. The wording is Lucie's
+  from `docs/sources-lucie.md`, not the crop's: the artwork's own text is
+  truncated mid-sentence ("…dans le formulaire de confirmation de présence
+  que vous") and carries typos ("pâtex", "a 15h"). Lodging stays on
+  `/infos-pratiques` — the crop never showed it.
 */
 ---
 
@@ -26,16 +30,41 @@ import TitreInfosPratiques from '../da/art/TitreInfosPratiques.astro';
       <TitreInfosPratiques />
     </ScriptTitle>
 
-    {/* Extract: docs/sources-lucie.md, mail "les textes définitifs", §Infos
-        Pratiques > Horaires & arrivée — opening and ceremony times only. */}
-    <p class="mt-8 text-ink-brown/80">
-      Le domaine ouvrira ses portes à 15h, où des rafraîchissements vous
-      attendront jusqu'au début de la cérémonie, qui commencera à 16h.
-    </p>
+    {/* docs/sources-lucie.md, mail "les textes définitifs",
+        §Infos Pratiques > Horaires & arrivée. */}
+    <div class="mt-8 space-y-4 text-left text-ink-brown/80">
+      <p>
+        Le domaine ouvrira ses portes à 15h, où des rafraîchissements vous
+        attendront jusqu'au début de la cérémonie, qui commencera à 16h.
+      </p>
+      <p>
+        Pour que tout le monde puisse profiter pleinement de ce moment et que
+        la cérémonie commence à l'heure, nous comptons sur vous pour arriver
+        suffisamment tôt. Évitez donc les arrivées de dernière minute à 15h50.
+      </p>
+      <p>
+        Comment accéder au domaine ? Passez le portail, puis remontez la
+        grande allée. Le parking se trouve au fond, derrière la villa.
+      </p>
+    </div>
+
+    {/* Same mail, §Au menu !. */}
+    <h3 class="mt-10 title text-xl text-ink-brown">Au menu !</h3>
+
+    <div class="mt-4 space-y-4 text-left text-ink-brown/80">
+      <p>
+        Pour le repas, nous avons opté pour un food truck qui vous proposera
+        des pâtes ou des gnocchis, accompagnés de la sauce de votre choix.
+      </p>
+      <p>
+        Afin de limiter l'attente, nous vous invitons à choisir votre menu à
+        l'avance, directement dans le formulaire de confirmation.
+      </p>
+    </div>
 
     <SectionLink
       href="/infos-pratiques"
-      label="Voir toutes les infos pratiques"
+      label="Où dormir, et toutes les infos pratiques"
       class="mt-8"
     />
   </div>

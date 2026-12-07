@@ -6,14 +6,36 @@ import ScriptTitle from '../da/ScriptTitle.astro';
 import TitreProgramme from '../da/art/TitreProgramme.astro';
 
 /*
-  Devbook, `docs/sources/da/5-programme.jpg`: a full-width cream/butter
-  striped background with a cream cartouche shape centred on top, title and
-  extract inside it. The crop repeats the Infos Pratiques paragraph
-  verbatim under this title — a known draft artefact (see the brief) — so
-  the extract here instead summarises Saturday's big steps from
-  `docs/sources-lucie.md`; the full hour-by-hour plus Sunday stay on
-  `/programme`.
+  Full-width cream/butter striped background with a cream cartouche centred
+  on top, title and schedule inside it (`docs/sources/da/5-programme.jpg`).
+
+  The crop cannot be used for copy here: under the "Programme" title it
+  repeats the Infos Pratiques paragraph verbatim — opening hours, parking —
+  with no schedule at all. That is a copy-paste left in the draft. The real
+  schedule comes from `docs/sources-lucie.md` and is kept identical to
+  `/programme`, so the two pages can never say different things.
 */
+
+/** Un jour du week-end et sa suite d'étapes, dans l'ordre chronologique. */
+const days = [
+  {
+    name: 'Samedi',
+    steps: [
+      { time: '15h', label: 'Ouverture des portes du domaine' },
+      { time: '16h', label: 'Début de la cérémonie' },
+      { time: '17h30', label: 'Photos de groupe' },
+      { time: '18h', label: "Vin d'honneur" },
+      { time: '20h', label: 'Repas' },
+    ],
+    /** Mention libre affichée sous les étapes, sans horaire. */
+    note: 'Soirée dansante',
+  },
+  {
+    name: 'Dimanche',
+    steps: [{ time: '10h30', label: 'Brunch' }],
+    note: null,
+  },
+];
 ---
 
 <section class="relative overflow-hidden bg-cream py-20">
@@ -25,8 +47,15 @@ import TitreProgramme from '../da/art/TitreProgramme.astro';
     <FondRaye />
   </div>
 
-  <div class="relative mx-auto aspect-[1286.02/1785.88] w-[min(88vw,22rem)] px-6">
-    {/* Cream cartouche shape, holding the title and extract. */}
+  {/*
+    The schedule, not a fixed ratio, decides how tall this is: the box grows
+    with its content and the cartouche stretches to match (see
+    `CartoucheCreme.astro`). Sizing the box first and pouring the text in
+    made the schedule spill outside the frame on a narrow screen — 396 px of
+    content in a 306 px box, measured.
+  */}
+  <div class="relative mx-auto w-[min(88vw,22rem)]">
+    {/* Cream cartouche shape, drawn behind the schedule it frames. */}
     <div
       aria-hidden="true"
       class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
@@ -34,7 +63,7 @@ import TitreProgramme from '../da/art/TitreProgramme.astro';
       <CartoucheCreme />
     </div>
 
-    <div class="absolute inset-[12%] flex flex-col items-center gap-6 text-center">
+    <div class="relative flex flex-col items-center gap-6 px-[14%] py-[16%] text-center">
       <ScriptTitle
         label="Programme"
         class="w-[75%] [&_svg]:h-auto [&_svg]:w-full"
@@ -42,14 +71,32 @@ import TitreProgramme from '../da/art/TitreProgramme.astro';
         <TitreProgramme />
       </ScriptTitle>
 
-      {/* Extract: docs/sources-lucie.md, mail "les textes définitifs",
-          §Programme > Samedi — the big steps only, no hour-by-hour detail. */}
-      <p class="text-sm text-ink-brown/80">
-        Samedi : ouverture des portes à 15h, cérémonie à 16h, puis vin
-        d'honneur, repas et soirée dansante.
-      </p>
+      <div class="w-full space-y-5 text-left">
+        {
+          days.map((day) => (
+            <section>
+              <h3 class="title text-center text-lg text-ink-brown">{day.name}</h3>
 
-      <SectionLink href="/programme" label="Voir le programme complet" />
+              <dl class="mt-1 space-y-1 text-sm text-ink-brown/80">
+                {day.steps.map((step) => (
+                  <div class="flex gap-3">
+                    <dt class="w-12 shrink-0 tabular-nums">{step.time}</dt>
+                    <dd>{step.label}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              {day.note && (
+                <p class="mt-2 text-center text-sm tracking-wide text-ink-brown/80">
+                  — {day.note} —
+                </p>
+              )}
+            </section>
+          ))
+        }
+      </div>
+
+      <SectionLink href="/programme" label="Voir le programme" />
     </div>
   </div>
 </section>
