@@ -1,0 +1,23 @@
+---
+import LogoDomaineVerde from '../da/art/LogoDomaineVerde.astro';
+
+/*
+  Pure breathing room between sections (devbook, `3-logo-domaine-verde.jpg`):
+  the venue's logo, alone, centred on a cream band. No title, no link — the
+  brief is explicit that this band carries neither.
+
+  The logo's own strokes already spell out "Domaine Verdé" as line art, so the
+  accessible name goes on this wrapper rather than threading an `alt` through
+  an inline SVG with no `<img>` to carry one.
+*/
+---
+
+<div class="bg-cream px-6 py-16">
+  <div
+    role="img"
+    aria-label="Domaine Verdé"
+    class="mx-auto w-[min(60vw,20rem)] [&_svg]:h-auto [&_svg]:w-full"
+  >
+    <LogoDomaineVerde />
+  </div>
+</div>

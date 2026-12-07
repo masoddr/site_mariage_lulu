@@ -1,0 +1,42 @@
+---
+import ScriptTitle from '../da/ScriptTitle.astro';
+import SectionLink from '../da/SectionLink.astro';
+import TitreInfosPratiques from '../da/art/TitreInfosPratiques.astro';
+
+/*
+  First signpost section (devbook, `docs/sources/da/2-infos-pratiques.jpg`):
+  calligraphic title over a short extract, cream background. The crop runs
+  the full opening-hours-and-menu text; this section keeps only the opening
+  and ceremony times (the hook), the rest — access, menu, lodging — lives on
+  `/infos-pratiques` behind the link below.
+*/
+---
+
+<section class="bg-cream px-6 py-20 text-center">
+  <div class="mx-auto max-w-xl">
+    {/*
+      The inline SVG carries only a `viewBox`, no width/height, so the
+      `[&_svg]` arbitrary variant (same pattern as `PasswordGate.astro`'s
+      `[&_img]`) is what actually scales it to the box.
+    */}
+    <ScriptTitle
+      label="Infos Pratiques"
+      class="mx-auto w-[min(90vw,28rem)] [&_svg]:h-auto [&_svg]:w-full"
+    >
+      <TitreInfosPratiques />
+    </ScriptTitle>
+
+    {/* Extract: docs/sources-lucie.md, mail "les textes définitifs", §Infos
+        Pratiques > Horaires & arrivée — opening and ceremony times only. */}
+    <p class="mt-8 text-ink-brown/80">
+      Le domaine ouvrira ses portes à 15h, où des rafraîchissements vous
+      attendront jusqu'au début de la cérémonie, qui commencera à 16h.
+    </p>
+
+    <SectionLink
+      href="/infos-pratiques"
+      label="Voir toutes les infos pratiques"
+      class="mt-8"
+    />
+  </div>
+</section>
