@@ -481,29 +481,26 @@ git commit -m "feat: ajoute les sections Dress Code et RSVP"
 
 Ce test couvre le **Review Focus n°2** : la fuite de contenu dans la source verrouillée.
 
-```ts
-// src/pages/gate.test.ts
-import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+**Ruling R-7 — ce test doit porter sur le rendu, pas sur le texte source.**
 
-const index = readFileSync(new URL('./index.astro', import.meta.url), 'utf8');
+La première rédaction de ce test cherchait des `import <Composant>` dans `index.astro`.
+C'était une erreur : elle contraignait la *forme du code* au lieu de vérifier la
+*propriété voulue*. Un import direct rendu sous condition (`{unlocked && <Hero />}`)
+satisfait parfaitement l'invariant — la branche ne s'exécute jamais pour un visiteur
+verrouillé, donc aucun texte de section n'atteint la réponse — mais échouait au test.
+Résultat : l'implémenteur a tordu l'architecture pour passer le test.
 
-describe('locked home page', () => {
-  it('renders no section component outside the unlocked branch', () => {
-    // Les sections n'entrent dans la page que par le partiel protégé par cookie.
-    for (const section of [
-      'Hero', 'InfosPratiquesSection', 'DomaineVerdeBand', 'PhotosSection',
-      'ProgrammeSection', 'DressCodeSection', 'RsvpSection',
-    ]) {
-      expect(index).not.toMatch(new RegExp(`import\\s+${section}\\b`));
-    }
-  });
+Le test doit donc **demander la page sans cookie et vérifier que sa réponse ne contient
+aucun texte de section**. Au minimum :
 
-  it('still renders on demand so the cookie can be read', () => {
-    expect(index).toMatch(/export const prerender = false/);
-  });
-});
-```
+- une requête verrouillée ne contient ni « Infos Pratiques », ni « Programme », ni
+  « Dress Code », ni « Confirmez », ni « food truck », ni « rafraîchissements » ;
+- une requête munie d'un cookie valide les contient ;
+- `index.astro` porte toujours `export const prerender = false`.
+
+Le choix de l'outil est laissé au constructeur : conteneur Astro, `fetch` contre un
+serveur de dev, ou appel direct du module de route. Ce qui compte est que l'assertion
+porte sur ce que le serveur renvoie.
 
 - [ ] **Step 2: Run test to verify it fails or passes for the right reason**
 
