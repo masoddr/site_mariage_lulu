@@ -34,7 +34,7 @@ Les variables d'environnement passent par `astro:env` (schéma déclaré dans `e
    - Aucun easing `linear` nulle part : c'est ce qui donnerait le rendu "robotique/old-school" qu'on veut éviter.
 3. Respecter `prefers-reduced-motion` : si activé, on saute directement à l'état final — page complète affichée, sans animation.
 4. **Les sept sections de la page** (voir §2) ne sont plus des "formes" sorties d'une enveloppe : ce sont des blocs de contenu empilés verticalement, chacun suivant un crop de `docs/sources/da/`, menant chacun vers sa page de détail existante via un lien (sauf la section RSVP, qui en plus de son lien porte l'appel à agir). Chaque page de détail revient à l'accueil.
-5. Sur toutes les pages liées (`/rsvp`, `/infos-pratiques`, `/dress-code`, `/a-venir`, `/programme`, `/dress-code`), un lien de retour cohérent vers l'accueil est prévu.
+5. Sur les cinq pages liées (`/rsvp`, `/infos-pratiques`, `/dress-code`, `/programme`, `/a-venir`), un lien de retour cohérent vers l'accueil est prévu (`BackToHome.astro`, posé par `PageLayout.astro`).
 
 ---
 
@@ -122,11 +122,22 @@ Couleurs échantillonnées directement dans les visuels de Lucie et exposées co
 
 | Token | Valeur | Origine |
 |---|---|---|
-| `forest` | `#374F35` | le vert des 6 formes |
+| `forest` | `#374F35` | le vert du feuillage des visuels de Lucie (échantillonné à l'origine sur les 6 formes, depuis supprimées) |
 | `forest-deep` | `#22301F` | variante sombre pour les contrastes |
 | `kraft` | `#D4CAC1` | le papier de l'enveloppe |
 | `paper` | `#E9E7E1` | l'ivoire du carton d'invitation |
 | `ink` | `#1A1A18` | le texte |
+
+### Dette connue, à reprendre
+
+- **`src/pages/_gate.test.ts`** : un fichier de test logé dans un répertoire
+  routé par Astro. Sous son nom d'origine (`gate.test.ts`) il était routé
+  comme une page `/gate.test` et faisait échouer `npm run build` ; le préfixe
+  `_` l'en exclut (convention Astro) et `vitest.config.ts` le capte toujours
+  via `include: ['src/**/*.test.ts']`. Ça marche, mais ça repose sur une
+  convention de nommage là où il suffirait que le fichier ne soit pas dans
+  `src/pages/`. À déplacer dans un répertoire non routé (p. ex. `tests/` ou
+  à côté de `src/lib/session.ts`, qu'il importe) lors d'une prochaine passe.
 
 ### Méthode de travail
 

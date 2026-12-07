@@ -104,11 +104,11 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       designed to bleed to the full width of the page. Re-adding padding here
       would put a cream gutter around those full-bleed bands.
 
-      The sections are rendered from direct imports behind `unlocked`, exactly
-      as `<Letter>` was before. The branch never executes for a locked
-      visitor, so no section markup reaches the locked response — the property
-      `gate.test.ts` checks against the real server response. The same markup
-      is ALSO served by `/partials/lettre`, which `unlock.ts` fetches
+      The sections are rendered from direct imports behind `unlocked`. The
+      branch never executes for a locked visitor, so no section markup reaches
+      the locked response — the property `_gate.test.ts` checks against the
+      real server response. The same markup is ALSO served by
+      `/partials/lettre`, which `unlock.ts` fetches
       client-side after a correct password so the page fills in without a
       reload; that route and its session check stay.
     */}

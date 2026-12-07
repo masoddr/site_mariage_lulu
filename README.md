@@ -45,25 +45,42 @@ docs/
   sources/da-mariage-lulax/      dossier Illustrator du Drive (103 Mo, non versionné)
 public/fonts/                    Billa Mount, convertie du .ttf du Drive
 assets-source/                   visuels reçus de Lucie, jamais modifiés
-  shapes/                        les 6 formes (fond transparent)
+  da/                            visuels de la DA (dont les SVG rastérisés)
   envelope/                      enveloppe fermée et ouverte
   dress-code/                    les 3 couleurs aquarellées
   decor/                         visuels du Drive pas encore utilisés
+  shapes/                        archive : les 6 formes de l'ancienne lettre,
+                                 conservées comme source d'origine, plus utilisées
 scripts/
   prepare_assets.py              recadre les visuels -> src/assets/images/
   import_guests.py               CSV du Sheet -> src/data/guests.json
 src/
   assets/images/                 généré par le script, consommé par astro:assets
   components/BackToHome.astro    lien de retour vers l'accueil
-  components/Envelope.astro      enveloppe fermée (état initial)
-  components/Letter.astro        la lettre dépliée et ses 6 formes
-  components/ShapeCard.astro     une forme, lien ou visuel décoratif
+  components/Envelope.astro      enveloppe fermée (état initial de la porte)
+  components/PasswordGate.astro  la porte : arche florale + champ mot de passe
+  components/RsvpForm.astro      le formulaire de confirmation de présence
+  components/home/               les 7 sections de la page d'accueil, dans l'ordre :
+                                 Hero, InfosPratiquesSection, DomaineVerdeBand,
+                                 PhotosSection, ProgrammeSection,
+                                 DressCodeSection, RsvpSection
+  components/da/art/             bibliothèque des 16 visuels de la DA de Lucie,
+                                 un composant sans props par visuel (14 en SVG
+                                 inliné, 2 trop lourds servis en <Image> :
+                                 ArcheFlorale, CoinRoses — voir docs/sources-lucie.md)
+  components/da/ScriptTitle.astro   primitive partagée : titre en Billa Mount
+  components/da/SectionLink.astro   primitive partagée : lien d'une section
+                                    vers sa page de détail
   data/guests.json               liste des invités (généré par import_guests.py)
   data/guests.ts                 accès typé à guests.json
-  data/shapes.ts                 les 6 formes : image, libellé, destination
   layouts/BaseLayout.astro       <html>, meta tags, styles globaux
-  layouts/PageLayout.astro       gabarit des 4 pages internes (titre + retour)
-  pages/index.astro              enveloppe, mot de passe, hub des formes
+  layouts/PageLayout.astro       gabarit des 5 pages internes (titre + retour)
+  lib/session.ts                 jeton de session de la porte (signé, côté serveur)
+  scripts/unlock.ts              câblage de la porte : POST, puis séquence
+  scripts/opening-sequence.ts    l'animation d'ouverture en 3 mouvements (GSAP)
+  pages/index.astro              la porte, puis les 7 sections (si déverrouillé)
+  pages/partials/lettre.astro    fragment protégé : les 7 sections, servi après
+                                 le mot de passe (403 sans session valide)
   pages/rsvp.astro               formulaire de confirmation de présence
   pages/infos-pratiques.astro    infos pratiques et hébergements
   pages/programme.astro          déroulé du samedi et du dimanche
@@ -75,10 +92,17 @@ src/
   types.ts                       types métier (Guest, RsvpPayload…)
 ```
 
+L'accueil n'est plus une lettre unique portant six formes cliquables : c'est
+une longue page qui défile, précédée de la porte (mot de passe) et d'une
+animation d'ouverture en trois mouvements qui dépose l'enveloppe dans le hero.
+Chacune des sept sections renvoie vers sa page de détail (sauf
+`DomaineVerdeBand`, purement illustrative). Voir devbook §1 et §2 pour le
+détail.
+
 ### Retraitement des visuels
 
 Les fichiers de Lucie arrivent sur des canvas surdimensionnés (jusqu'à 55 % de
-marge transparente sur `presence.png`), ce qui casse la mise en page CSS. À
+marge transparente sur certains envois), ce qui casse la mise en page CSS. À
 relancer à chaque nouvel envoi :
 
 ```bash
@@ -86,8 +110,11 @@ python scripts/prepare_assets.py
 ```
 
 Le poids des images est géré par `astro:assets` au build (WebP + `srcset`
-responsive) : pas de conversion manuelle à faire. Mesuré sur ce projet,
-5,1 Mo de PNG sources deviennent 508 Ko de WebP servis.
+responsive) : pas de conversion manuelle à faire.
+
+Les visuels de la DA arrivent eux en SVG : la procédure de conversion (SVGO,
+et rastérisation en PNG pour les deux fichiers trop lourds) est décrite dans
+[`docs/sources-lucie.md`](./docs/sources-lucie.md).
 
 ## Variables d'environnement
 
@@ -100,9 +127,9 @@ Suit l'ordre du devbook §4.
 
 - [x] 1. Scaffold Astro + Tailwind + adapter Vercel
 - [x] 2. Conversion du Sheet en `src/data/guests.json` (liste provisoire)
-- [x] 3. Page d'accueil statique (enveloppe, sans animation)
-- [ ] 4. Route `/api/check-password` + déverrouillage côté client
-- [ ] 5. Timeline GSAP de la séquence d'ouverture
+- [x] 3. Page d'accueil (la porte, puis les 7 sections de la DA)
+- [x] 4. Route `/api/check-password` + déverrouillage côté client
+- [x] 5. Timeline GSAP de la séquence d'ouverture (3 mouvements)
 - [x] 6. Contenu des pages Infos pratiques, Programme, Dress code, À venir
 - [ ] 7. Formulaire RSVP + `/api/rsvp` + Resend + stockage
 - [ ] 8. Tests responsive (version allégée de l'animation sur mobile)
@@ -110,21 +137,27 @@ Suit l'ordre du devbook §4.
 
 ### Reste à fournir par Lucie
 
-- La photo du domaine pour le fond de la page d'accueil (un dégradé vert
-  provisoire tient la place dans `index.astro`).
+- La photo du domaine initialement prévue en fond d'accueil n'a plus d'usage :
+  la DA l'a remplacée par le fond crème et l'arche florale. À confirmer avec
+  Lucie si elle doit servir ailleurs — voir
+  [`docs/sources-lucie.md`](./docs/sources-lucie.md), « Ce qui manque encore ».
+- Une **version retina de l'arche florale** : son candidat 2× est trop lourd
+  (520 Ko), la porte l'affiche donc en 1× sur les écrans à forte densité. Le
+  correctif est au niveau de l'asset, détaillé dans `docs/sources-lucie.md`.
 - La **liste définitive des invités** : celle importée est provisoire (90 noms,
   aucun email, 4 entrées du type « sa meuf ? » à clarifier). Détail des
   ambiguïtés dans [`docs/sources-lucie.md`](./docs/sources-lucie.md).
 
 ### Décisions en attente
 
-- La forme « Invit » reste purement décorative (`href: null`), fidèle à la
-  demande de Lucie. L'alternative (clic ouvrant une lightbox) reste ouverte :
-  il suffirait d'ajouter un mode d'affichage dans `src/data/shapes.ts`.
-  « Programme » a été tranché dans l'autre sens : le texte reçu était trop long
-  pour tenir dans le visuel, la forme mène donc à `/programme`.
 - Les pages internes ne sont **pas** protégées par le mot de passe : seule
   l'accueil l'est. À arbitrer si les URLs ne doivent pas être partageables.
-- L'équilibre visuel de la grille : « Appareil photo » (ratio 1,70) et
-  « Dress code » (1,03) paraissent plus petits que les quatre formes en
-  portrait (0,62 à 0,71). À arbitrer avec Lucie.
+- Le poids de la page déverrouillée (~443 Ko de HTML, dont ~390 Ko de SVG
+  inliné, non mis en cache car `Cache-Control: private, no-store`) est un
+  compromis assumé et non un oubli — raisonnement dans
+  [`docs/sources-lucie.md`](./docs/sources-lucie.md).
+- `src/pages/_gate.test.ts` est un fichier de test logé dans un répertoire
+  routé par Astro. Il échappe au routage grâce au préfixe `_`, mais s'appuie
+  sur cette convention plutôt que de simplement vivre hors de `src/pages/`.
+  À déplacer dans un répertoire non routé lors d'une prochaine passe (hérité
+  de la tâche 9 du plan de refonte de l'accueil).
