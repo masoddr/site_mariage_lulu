@@ -3,6 +3,13 @@ import { SITE_PASSWORD } from 'astro:env/server';
 
 import Envelope from '../components/Envelope.astro';
 import PasswordGate from '../components/PasswordGate.astro';
+import DomaineVerdeBand from '../components/home/DomaineVerdeBand.astro';
+import DressCodeSection from '../components/home/DressCodeSection.astro';
+import Hero from '../components/home/Hero.astro';
+import InfosPratiquesSection from '../components/home/InfosPratiquesSection.astro';
+import PhotosSection from '../components/home/PhotosSection.astro';
+import ProgrammeSection from '../components/home/ProgrammeSection.astro';
+import RsvpSection from '../components/home/RsvpSection.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SESSION_COOKIE, isSessionTokenValid } from '../lib/session';
 import type { HomeMode } from '../scripts/unlock';
@@ -26,26 +33,6 @@ const mode: HomeMode = !unlocked ? 'locked' : replay ? 'replay' : 'open';
 // The sequence is about to run, so the letter must start hidden. Doing it with
 // an inline style rather than from JS avoids a flash of the open letter.
 const willAnimate = mode !== 'open';
-
-/*
-  The seven sections only ever enter this page's response through the
-  cookie-guarded partial (`src/pages/partials/lettre.astro`) — never through a
-  direct import here. `gate.test.ts` enforces that statically: it fails if
-  this file ever imports a section component by name. For an unlocked visitor
-  the content still needs to be present in the initial HTML (no flash while
-  `willAnimate` is false, and `replay` needs it in the DOM before the sequence
-  runs), so it is fetched server-side, forwarding the same cookie, rather than
-  rendered inline.
-*/
-let sectionsHtml = '';
-if (unlocked) {
-  const partialResponse = await fetch(new URL('/partials/lettre', Astro.url), {
-    headers: { cookie: Astro.request.headers.get('cookie') ?? '' },
-  });
-  if (partialResponse.ok) {
-    sectionsHtml = await partialResponse.text();
-  }
-}
 
 Astro.response.headers.set('Cache-Control', 'private, no-store');
 ---
@@ -100,8 +87,38 @@ Astro.response.headers.set('Cache-Control', 'private, no-store');
       document instead of living in their own scroll region. While hidden by
       `visibility` it takes no pointer events, which keeps the password field
       clickable during the opening sequence.
+
+      The old slot's `px-4 py-10 sm:px-6` is deliberately NOT carried over:
+      that padding existed to inset a single floating letter card from the
+      viewport edges. Each section component now owns its own spacing (they
+      carry their own `px-6 py-20`-style padding) and several — the striped
+      Programme band, the Dress Code watermarks, the RSVP rose corners — are
+      designed to bleed to the full width of the page. Re-adding padding here
+      would put a cream gutter around those full-bleed bands.
+
+      The sections are rendered from direct imports behind `unlocked`, exactly
+      as `<Letter>` was before. The branch never executes for a locked
+      visitor, so no section markup reaches the locked response — the property
+      `gate.test.ts` checks against the real server response. The same markup
+      is ALSO served by `/partials/lettre`, which `unlock.ts` fetches
+      client-side after a correct password so the page fills in without a
+      reload; that route and its session check stay.
     */}
-    <div data-sections style={willAnimate ? 'visibility:hidden' : undefined} set:html={sectionsHtml} />
+    <div data-sections style={willAnimate ? 'visibility:hidden' : undefined}>
+      {
+        unlocked && (
+          <>
+            <Hero />
+            <InfosPratiquesSection />
+            <DomaineVerdeBand />
+            <PhotosSection />
+            <ProgrammeSection />
+            <DressCodeSection />
+            <RsvpSection />
+          </>
+        )
+      }
+    </div>
   </div>
 </BaseLayout>
 

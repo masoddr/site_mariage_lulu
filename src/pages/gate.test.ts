@@ -1,23 +1,147 @@
 // @vitest-environment node
 //
-// happy-dom (the project-wide default environment) replaces the global `URL`
-// with one that resolves relative URLs against a fake `http://localhost:3000`
-// location instead of this file's real path, which breaks
-// `readFileSync(new URL(...))` below. This file only reads `index.astro` from
-// disk and never touches the DOM, so it opts back into the real Node `URL`.
+// This suite boots a real Astro dev server and asserts on the bytes it sends
+// back. happy-dom (the project-wide default environment) is not wanted here:
+// nothing in this file touches a DOM, and it replaces globals like `URL` and
+// `fetch` with browser-shaped ones.
+import { type ChildProcess, spawn } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { describe, expect, it } from 'vitest';
+import { fileURLToPath } from 'node:url';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { SESSION_COOKIE, createSessionToken } from '../lib/session';
+
+/*
+  Ruling R-7: the property this file defends is "a locked visitor never
+  receives section content". That is a property of the HTTP RESPONSE, not of
+  how `index.astro` happens to be written. An earlier version of this test
+  grepped `index.astro` for `import <Component>` statements, which forbade a
+  perfectly correct implementation (`{unlocked && <Hero />}` — a direct import
+  rendered conditionally, where the branch simply never runs while locked) and
+  pushed the page into a contorted server-side self-fetch just to satisfy the
+  regex. So: request the page for real, once without a cookie and once with a
+  valid one, and look at what comes back.
+*/
+
+/** Section copy that must never reach a locked visitor. */
+const SECTION_COPY = [
+  'Infos Pratiques',
+  'Programme',
+  'Dress Code',
+  'Confirmez',
+  'rafraîchissements',
+];
 
 const index = readFileSync(new URL('./index.astro', import.meta.url), 'utf8');
 
-describe('locked home page', () => {
-  it('renders no section component outside the unlocked branch', () => {
-    // Les sections n'entrent dans la page que par le partiel protégé par cookie.
-    for (const section of [
-      'Hero', 'InfosPratiquesSection', 'DomaineVerdeBand', 'PhotosSection',
-      'ProgrammeSection', 'DressCodeSection', 'RsvpSection',
-    ]) {
-      expect(index).not.toMatch(new RegExp(`import\\s+${section}\\b`));
+const root = new URL('../../', import.meta.url);
+
+let server: ChildProcess;
+let origin: string;
+let password: string;
+
+/**
+ * Poll `/` until the dev server serves it, so the suite never races the boot.
+ *
+ * A connection error is not the only "not ready yet" signal: while Vite is
+ * still optimizing dependencies the server can accept the connection and
+ * answer 404 for a page it will happily render a moment later. So this waits
+ * for an actual 200 rather than merely for something to pick up the socket.
+ */
+async function waitForServer(url: string, timeoutMs = 45_000): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let lastStatus = 'no response';
+  while (Date.now() < deadline) {
+    try {
+      const response = await fetch(url);
+      if (response.ok) {
+        return;
+      }
+      lastStatus = `HTTP ${response.status}`;
+    } catch (error) {
+      lastStatus = String(error);
+    }
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  throw new Error(`Dev server did not serve ${url} within ${timeoutMs}ms (last: ${lastStatus})`);
+}
+
+beforeAll(async () => {
+  // The dev server refuses to boot without `SITE_PASSWORD`, and the test needs
+  // the same value to mint a session cookie the server will accept.
+  if (!process.env.SITE_PASSWORD) {
+    process.loadEnvFile(new URL('.env', root));
+  }
+  password = process.env.SITE_PASSWORD ?? '';
+  expect(password, 'SITE_PASSWORD must be set (see .env.example)').not.toBe('');
+
+  /*
+    Spawned as a child process rather than through Astro's programmatic `dev()`
+    because, inside Vitest, `import('astro')` resolves to the client-side
+    runtime entry, which has no `dev` export. Running the real CLI also makes
+    this unambiguously a test of what the server sends over the wire.
+
+    The port is fixed but unusual, to avoid colliding with a dev server the
+    developer may already have on 4321. `--ignore-lock` is required for the
+    same reason: Astro keeps a single-dev-server lock per project and would
+    otherwise refuse to start, telling us to reuse the one on 4321.
+
+    `AI_AGENT`/`CLAUDECODE` are stripped from the child's environment because
+    Astro auto-detects an agent session and forces the dev server into
+    background mode, which is incompatible with `--ignore-lock` and would also
+    detach the process from this suite's control. Deleting them makes the
+    child an ordinary foreground dev server that `afterAll` can kill.
+
+    `VITEST` is stripped for a sharper reason: Astro's Vite plugin branches on
+    it and skips installing the page-routing middleware, so an inherited
+    `VITEST=true` yields a dev server that answers 404 for every page. The
+    child must look like a plain `npm run dev`, not like a test runner.
+  */
+  const port = 4399;
+  origin = `http://localhost:${port}`;
+  const env = { ...process.env };
+  delete env.AI_AGENT;
+  delete env.CLAUDECODE;
+  delete env.VITEST;
+  delete env.VITEST_POOL_ID;
+  delete env.VITEST_WORKER_ID;
+  env.NODE_ENV = 'development';
+  server = spawn(
+    process.execPath,
+    ['node_modules/astro/bin/astro.mjs', 'dev', '--port', String(port), '--ignore-lock'],
+    { cwd: fileURLToPath(root), env, stdio: 'ignore' },
+  );
+  await waitForServer(`${origin}/`);
+}, 60_000);
+
+afterAll(() => {
+  server?.kill();
+});
+
+/** Fetch `/`, optionally carrying a valid unlock session. */
+async function fetchHome(withSession: boolean): Promise<string> {
+  const headers: Record<string, string> = {};
+  if (withSession) {
+    const token = await createSessionToken(password);
+    headers.cookie = `${SESSION_COOKIE}=${token}`;
+  }
+  const response = await fetch(`${origin}/`, { headers });
+  expect(response.status).toBe(200);
+  return response.text();
+}
+
+describe('home page password gate', () => {
+  it('sends no section content to a visitor without a session', async () => {
+    const html = await fetchHome(false);
+    for (const copy of SECTION_COPY) {
+      expect(html, `locked response leaked ${copy}`).not.toContain(copy);
+    }
+  });
+
+  it('sends the section content to a visitor holding a valid session', async () => {
+    const html = await fetchHome(true);
+    for (const copy of SECTION_COPY) {
+      expect(html, `unlocked response is missing ${copy}`).toContain(copy);
     }
   });
 
