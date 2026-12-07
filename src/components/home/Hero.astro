@@ -5,8 +5,6 @@ import medaillonImage from '../../assets/images/da/medaillon-domaine.png';
 import polaroidImage from '../../assets/images/da/polaroid.png';
 import tournesolImage from '../../assets/images/da/tournesol.png';
 import PastilleDate from '../da/art/PastilleDate.astro';
-import ScriptTitle from '../da/ScriptTitle.astro';
-import TitreLucieLucas from '../da/art/TitreLucieLucas.astro';
 
 /*
   The first thing a guest sees once the envelope has opened: five overlapping
@@ -24,14 +22,16 @@ import TitreLucieLucas from '../da/art/TitreLucieLucas.astro';
 
 <section class="relative mx-auto aspect-[18/25] w-[min(94vw,36rem)] pt-10">
   {/*
-    The visible "Lucie & Lucas" calligraphy is the envelope card's, and that
+    The visible "Lucie & Lucas" calligraphy is the envelope card's
+    (`Envelope.astro`'s `role="img" aria-label="Lucie & Lucas"`), and that
     card is not in this markup yet — it is flown in later. The page still
-    needs its `h1` now, so it is carried here, visually hidden, with the same
-    accessible name the envelope will show once it lands.
+    needs its `h1` now, so plain text is used rather than re-inlining the
+    calligraphy SVG: assistive tech would otherwise hear "Lucie & Lucas"
+    announced twice once the card lands (once as this heading, once as the
+    card's own accessible name), and the SVG itself is pure visual
+    weight when hidden behind `sr-only`.
   */}
-  <ScriptTitle label="Lucie & Lucas" as="h1" class="sr-only">
-    <TitreLucieLucas />
-  </ScriptTitle>
+  <h1 class="sr-only">Lucie & Lucas</h1>
 
   {/*
     Polaroid of the couple. Top-left, bleeding off the top and left edges of

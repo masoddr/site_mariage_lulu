@@ -78,7 +78,14 @@ const flapShadow = '[filter:drop-shadow(0_3px_6px_rgb(0_0_0/0.28))]';
               appearance between the end of the opening animation and the
               envelope's resting state.
             */}
-            <div role="img" aria-label="Lucie &amp; Lucas" class="w-[82%]">
+            {/*
+              No `role="img"`/`aria-label` here: the home page's `h1` already
+              announces "Lucie & Lucas" (see `Hero.astro`), and this card is
+              the only place `Envelope` is mounted, so repeating the name on
+              this artwork would double-announce it to assistive tech once
+              the card lands in the hero.
+            */}
+            <div aria-hidden="true" class="w-[82%]">
               <TitreLucieLucas />
             </div>
           </div>
@@ -102,9 +109,18 @@ const flapShadow = '[filter:drop-shadow(0_3px_6px_rgb(0_0_0/0.28))]';
         interpolate between mismatched filter lists.
       */}
       <div data-envelope-flap class:list={[layer, flapShadow, 'origin-top will-change-transform']}>
+        {/*
+          Alt text is empty, not descriptive: this layer is purely
+          decorative once the envelope has landed open in the hero (its
+          final, far more common state across the page's lifetime), where
+          "a closed envelope, sealed with wax" would be wrong. The wax seal
+          itself is never informational beyond what the gate's own copy
+          already says.
+        */}
         <Image
           src={flapImage}
-          alt="Une enveloppe fermée, scellée à la cire verte du monogramme des mariés"
+          alt=""
+          aria-hidden="true"
           sizes="(min-width: 768px) 30rem, 88vw"
           width={480}
           loading="eager"

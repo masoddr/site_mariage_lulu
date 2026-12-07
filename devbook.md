@@ -81,7 +81,7 @@ python scripts/prepare_assets.py
 
 La conversion WebP manuelle avec fallback `<picture>` n'est **plus nécessaire**. Les visuels sont importés depuis `src/assets/`, donc `astro:assets` s'en charge au build : conversion WebP, `srcset` responsive et `width`/`height` posés pour éviter le décalage de mise en page. Il suffit d'utiliser le composant `<Image>` plutôt qu'une balise `<img>`.
 
-Résultat mesuré : **5,1 Mo de PNG sources → 508 Ko de WebP servis**, toutes variantes du `srcset` confondues (`programme.png` passe de 1793 Ko à 31 Ko). La configuration se trouve dans le bloc `image` de `astro.config.mjs` (`layout: 'constrained'`, `objectFit: 'contain'` car les formes sont des découpes transparentes qu'il ne faut jamais rogner).
+La configuration se trouve dans le bloc `image` de `astro.config.mjs` (`layout: 'constrained'`, `objectFit: 'contain'` car les découpes transparentes ne doivent jamais être rognées).
 
 ---
 
@@ -138,6 +138,20 @@ Couleurs échantillonnées directement dans les visuels de Lucie et exposées co
   convention de nommage là où il suffirait que le fichier ne soit pas dans
   `src/pages/`. À déplacer dans un répertoire non routé (p. ex. `tests/` ou
   à côté de `src/lib/session.ts`, qu'il importe) lors d'une prochaine passe.
+
+- **`--color-butter` et `--color-taupe`** sont déclarées dans `global.css` et
+  vérifiées par `theme.test.ts`, mais aucune classe ne les utilise : ces
+  couleurs vivent en attributs `fill` à l'intérieur des SVG de la DA. Le spec
+  demandait les tokens ; le test défend aujourd'hui des tokens que rien ne
+  consomme.
+
+- **`FondRaye` (`ProgrammeSection.astro`)** est `absolute inset-x-0 top-0`
+  avec `[&_svg]:h-auto`, donc la hauteur de la bande rayée suit son propre
+  ratio d'aspect plutôt que celle de la section — elle peut s'arrêter trop
+  tôt ou déborder selon le viewport. Cosmétique, à l'œil.
+
+- **`assets-source/decor/`** est listé dans `README.md:51` mais n'existe pas
+  sur le disque.
 
 ### Méthode de travail
 
