@@ -1,7 +1,6 @@
 ---
 import CartoucheCreme from '../da/art/CartoucheCreme.astro';
 import FondRaye from '../da/art/FondRaye.astro';
-import SectionLink from '../da/SectionLink.astro';
 import ScriptTitle from '../da/ScriptTitle.astro';
 import TitreProgramme from '../da/art/TitreProgramme.astro';
 
@@ -12,8 +11,11 @@ import TitreProgramme from '../da/art/TitreProgramme.astro';
   The crop cannot be used for copy here: under the "Programme" title it
   repeats the Infos Pratiques paragraph verbatim — opening hours, parking —
   with no schedule at all. That is a copy-paste left in the draft. The real
-  schedule comes from `docs/sources-lucie.md` and is kept identical to
-  `/programme`, so the two pages can never say different things.
+  schedule comes from `docs/sources-lucie.md`.
+
+  Since Lucie asked for a single scrolling page, this is the whole schedule
+  rather than a teaser, and `/programme` was deleted along with the link out
+  to it.
 */
 
 /** Un jour du week-end et sa suite d'étapes, dans l'ordre chronologique. */
@@ -39,10 +41,19 @@ const days = [
 ---
 
 <section class="relative overflow-hidden bg-cream py-20">
-  {/* Full-width striped band, behind everything else in this section. */}
+  {/*
+    Full-width striped band, behind everything else in this section.
+
+    `inset-0` + `h-full`, not `top-0` + `h-auto`: the artwork's own ratio made
+    the band 0.87x the section's width tall, which on a phone is far shorter
+    than the schedule stacked on top of it — the stripes stopped partway down
+    and the cartouche's lower half sat on bare cream. The band is sixteen
+    vertical stripes and `FondRaye` carries `preserveAspectRatio="none"`, so
+    letting it stretch to the section's height costs nothing visually.
+  */}
   <div
     aria-hidden="true"
-    class="absolute inset-x-0 top-0 mx-auto w-full [&_svg]:h-auto [&_svg]:w-full"
+    class="absolute inset-0 [&_svg]:h-full [&_svg]:w-full"
   >
     <FondRaye />
   </div>
@@ -95,8 +106,6 @@ const days = [
           ))
         }
       </div>
-
-      <SectionLink href="/programme" label="Voir le programme" />
     </div>
   </div>
 </section>

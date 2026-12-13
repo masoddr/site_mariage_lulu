@@ -1,11 +1,18 @@
 ---
 import { selectableGuests } from '../data/guests';
-import { DESSERTS, SAUCES } from '../data/menu';
+import { DESSERTS, SAUCES, personalPlatFor, defaultMenuFor } from '../data/menu';
 
 /*
   Every guest's accommodation status rides along on its <option>, so switching
   names rearranges the form without a round-trip. The list is public anyway —
   the whole site sits behind the password gate.
+
+  Their personal menu rides along the same way: a sauce or a course Lucie set
+  aside for one named guest (`PERSONAL_SAUCES` / `PERSONAL_PLATS`). It is a
+  default and an extra choice, not a lock — the script inserts the option and
+  pre-selects it, and they can still pick anything else on the card. The
+  server re-checks the pairing, so a personal option cannot be claimed by
+  someone else's name.
 */
 const fieldClass =
   'w-full rounded-sm border border-forest/25 bg-paper/60 px-4 py-2.5 text-forest transition-colors focus:border-forest/60 focus:outline-none disabled:opacity-60';
@@ -18,20 +25,25 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
     <select id="rsvp-guest" name="guestName" required class:list={['mt-2', fieldClass]}>
       <option value="" selected disabled>Choisissez votre nom…</option>
       {
-        selectableGuests.map((guest) => (
-          <option
-            value={guest.name}
-            data-hebergement={guest.hebergement}
-            data-logement={guest.logement ?? ''}
-          >
-            {guest.name}
-          </option>
-        ))
+        selectableGuests.map((guest) => {
+          const personalPlat = personalPlatFor(guest.name);
+          const defaults = defaultMenuFor(guest.name);
+          return (
+            <option
+              value={guest.name}
+              data-hebergement={guest.hebergement}
+              data-logement={guest.logement ?? ''}
+              data-plat-perso={personalPlat?.value}
+              data-plat-perso-label={personalPlat?.label}
+              data-default-plat={defaults.plat}
+              data-default-sauce={defaults.sauce}
+            >
+              {guest.name}
+            </option>
+          );
+        })
       }
     </select>
-    <p class="mt-2 text-sm text-forest/60">
-      Votre nom n'apparaît pas ? Écrivez-nous, nous l'ajouterons.
-    </p>
   </div>
 
   <div class="mt-8">
@@ -72,7 +84,9 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
         Un food truck vous servira des pâtes ou des gnocchis, avec la sauce de
         votre choix.
       </p>
-      <div class="mt-3 flex gap-3">
+      {/* `data-plat-choices`: the script appends a guest's personal course
+          here, and removes it again when another name is selected. */}
+      <div data-plat-choices class="mt-3 flex flex-wrap gap-3">
         <label class="flex flex-1 cursor-pointer items-center gap-3 rounded-sm border border-forest/25 px-4 py-3 text-forest">
           <input type="radio" name="plat" value="pates" class="size-4 shrink-0 accent-forest" required />
           <span>Pâtes</span>
@@ -134,10 +148,16 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
         <option value="camping-car">Je viens en camping-car</option>
         <option value="exterieur">Je me loge par mes propres moyens</option>
         {/*
-          Never a free choice: the script fills its value and its wording, and
-          only reveals it to the guests a bed was booked for.
+          The "a bed was booked for you" option is NOT pre-rendered here.
+
+          It used to be, as an `<option hidden>` the script filled in and
+          re-hid. Two browsers ignore `hidden` on an `<option>` inside their
+          native picker — iOS Safari among them — so once a guest with a
+          booking had been selected, its wording stayed in the list and every
+          later guest could pick "Hôtel réservé par les mariés". Lucie caught
+          exactly that. The script now inserts and REMOVES a real element
+          instead, which no picker can show once it is gone.
         */}
-        <option data-reserved-option hidden></option>
       </select>
 
       {/*
@@ -150,7 +170,7 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
         Camping sur place, hôtel à 15 minutes, Airbnb alentour : tout est
         détaillé dans les{' '}
         <a
-          href="/infos-pratiques"
+          href="/#infos-pratiques"
           class="underline underline-offset-4 transition-opacity hover:opacity-70"
           >infos pratiques</a
         >.

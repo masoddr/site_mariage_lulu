@@ -15,10 +15,19 @@ import coinRoses from '../../../assets/images/da/coin-roses.png';
   parent sizes it through a wrapping element, and the `<img>` below fills that
   wrapper while keeping its aspect ratio.
 */}
+{/*
+  Decorative: its only consumer is the RSVP section's full-bleed backdrop,
+  which already wraps it in `aria-hidden`. An `alt` here would just be dead
+  weight the wrapper then has to suppress.
+
+  `sizes` says 100vw because that is what it is — the section's whole
+  background — rather than the 320px thumbnail it was first mistaken for.
+*/}
 <Image
   src={coinRoses}
-  alt="Coin de roses aquarellées."
+  alt=""
   class="h-auto w-full max-w-full"
-  widths={[320, 640, coinRoses.width]}
-  sizes="(max-width: 640px) 50vw, 320px"
+  widths={[640, 1024, coinRoses.width]}
+  sizes="100vw"
+  loading="lazy"
 />

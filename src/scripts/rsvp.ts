@@ -24,6 +24,8 @@ const attendingFields = document.querySelector<HTMLElement>('[data-attending-fie
 const hebergement = document.querySelector<HTMLSelectElement>('#rsvp-hebergement');
 const hotelNote = document.querySelector<HTMLElement>('[data-hotel-note]');
 const guestSelect = document.querySelector<HTMLSelectElement>('#rsvp-guest');
+const sauceSelect = document.querySelector<HTMLSelectElement>('#rsvp-sauce');
+const platChoices = document.querySelector<HTMLElement>('[data-plat-choices]');
 const success = document.querySelector<HTMLElement>('[data-rsvp-success]');
 const successDetail = document.querySelector<HTMLElement>('[data-rsvp-success-detail]');
 
@@ -79,15 +81,20 @@ function syncHebergement(): void {
   hebergement.disabled = booked || attendingFields?.hidden === true;
   hotelNote.hidden = !booked;
 
-  const reservedOption = hebergement.querySelector<HTMLOptionElement>('[data-reserved-option]');
-  if (reservedOption) {
-    reservedOption.hidden = !booked;
-  }
+  // Inserted and removed, not shown and hidden: `hidden` on an `<option>` is
+  // ignored by the native picker on iOS Safari, which left the previous
+  // guest's "Hôtel réservé par les mariés" selectable by everyone who picked
+  // their name afterwards. Only an option that is not in the DOM is reliably
+  // not offered.
+  hebergement.querySelector('[data-reserved-option]')?.remove();
 
-  if (booked && reservedOption) {
+  if (booked) {
+    const reservedOption = document.createElement('option');
+    reservedOption.dataset.reservedOption = '';
     reservedOption.value = status;
     reservedOption.textContent =
       status === 'hotel' ? 'Hôtel réservé par les mariés' : 'Couchage réservé sur le domaine';
+    hebergement.append(reservedOption);
     hebergement.value = status;
 
     const logement = option?.dataset.logement;
@@ -98,6 +105,76 @@ function syncHebergement(): void {
     // Switching from a booked guest to a free one must not leave the stale
     // "reserved" answer selected — nor keep the previous guest's pre-fill.
     hebergement.value = status === 'camping-car' ? 'camping-car' : '';
+  }
+}
+
+/**
+ * Offer, and pre-select, whatever Lucie set aside for the selected guest.
+ *
+ * Both the extra sauce and the extra course are inserted and removed from the
+ * DOM rather than toggled, for the same reason as the reserved accommodation
+ * option above — and because leaving one guest's bolognaise in the list would
+ * quietly put it on the card for everybody.
+ *
+ * Only ever a DEFAULT: the option is a normal choice next to the others, and
+ * nothing stops the guest selecting something else. The server checks the
+ * name/option pairing again, so this is convenience, not a control.
+ */
+function syncPersonalMenu(): void {
+  const option = guestSelect?.selectedOptions[0];
+
+  if (sauceSelect) {
+    // Removing the *selected* option makes the browser fall back to the first
+    // enabled one — which here is Tartuffata, since the "Choisissez…"
+    // placeholder is disabled. Switching away from Jean-Baptiste would
+    // therefore have quietly put a sauce on the next guest's plate that they
+    // never picked. Back to the placeholder instead.
+    const stale = sauceSelect.querySelector<HTMLOptionElement>('[data-perso]');
+    const staleWasChosen = stale !== null && stale.selected;
+    stale?.remove();
+    if (staleWasChosen) {
+      sauceSelect.value = '';
+    }
+
+    const sauce = option?.dataset.defaultSauce;
+    if (sauce) {
+      const extra = document.createElement('option');
+      extra.dataset.perso = '';
+      extra.value = sauce;
+      extra.textContent = sauce;
+      sauceSelect.append(extra);
+      sauceSelect.value = sauce;
+    }
+  }
+
+  if (platChoices) {
+    platChoices.querySelector('[data-perso]')?.remove();
+    const value = option?.dataset.platPerso;
+    const label = option?.dataset.platPersoLabel;
+    if (value && label) {
+      const field = document.createElement('label');
+      field.dataset.perso = '';
+      field.className =
+        'flex flex-1 cursor-pointer items-center gap-3 rounded-sm border border-forest/25 px-4 py-3 text-forest';
+
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'plat';
+      radio.value = value;
+      radio.required = true;
+      radio.className = 'size-4 shrink-0 accent-forest';
+      // The block as a whole is disabled while "Je ne pourrai pas" is ticked;
+      // a freshly created radio has to join it in that state or it would be a
+      // hidden-but-enabled `required` field, which blocks submission.
+      radio.disabled = attendingFields?.hidden === true;
+      radio.checked = option?.dataset.defaultPlat === value;
+
+      const text = document.createElement('span');
+      text.textContent = label;
+
+      field.append(radio, text);
+      platChoices.append(field);
+    }
   }
 }
 
@@ -145,6 +222,7 @@ form?.addEventListener('change', (event) => {
   }
   if (target.id === 'rsvp-guest') {
     syncHebergement();
+    syncPersonalMenu();
   }
 });
 
@@ -200,3 +278,4 @@ form?.addEventListener('submit', async (event) => {
 // rather than trusting the server-rendered state.
 syncAttendingFields();
 syncHebergement();
+syncPersonalMenu();

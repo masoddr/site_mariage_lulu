@@ -19,6 +19,11 @@
   --color-olive: #696d47;
   /* butter: the pale yellow fill of the flower petals */
   --color-butter: #f4e5b5;
+  /* butter-light: the pale yellow wash behind the Infos Pratiques artwork,
+     sampled from `docs/sources/da/2-infos-pratiques.jpg` (uniform #fdf3d8).
+     Lighter than `butter`, which is the petal fill and is far too saturated
+     to sit behind a page of body copy. */
+  --color-butter-light: #fdf3d8;
   /* cream: the off-white background wash behind the artwork */
   --color-cream: #faf8f2;
   /* taupe: the soft grey-beige of the ribbon */

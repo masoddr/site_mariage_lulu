@@ -33,8 +33,8 @@ Les variables d'environnement passent par `astro:env` (schéma déclaré dans `e
    - **Mouvement 3** : l'enveloppe s'envole (FLIP) jusqu'à son emplacement réservé dans le hero, puis les sections de la page se révèlent.
    - Aucun easing `linear` nulle part : c'est ce qui donnerait le rendu "robotique/old-school" qu'on veut éviter.
 3. Respecter `prefers-reduced-motion` : si activé, on saute directement à l'état final — page complète affichée, sans animation.
-4. **Les sept sections de la page** (voir §2) ne sont plus des "formes" sorties d'une enveloppe : ce sont des blocs de contenu empilés verticalement, chacun suivant un crop de `docs/sources/da/`, menant chacun vers sa page de détail existante via un lien (sauf la section RSVP, qui en plus de son lien porte l'appel à agir). Chaque page de détail revient à l'accueil.
-5. Sur les cinq pages liées (`/rsvp`, `/infos-pratiques`, `/dress-code`, `/programme`, `/a-venir`), un lien de retour cohérent vers l'accueil est prévu (`BackToHome.astro`, posé par `PageLayout.astro`).
+4. **Les sept sections de la page** (voir §2) ne sont plus des "formes" sorties d'une enveloppe : ce sont des blocs de contenu empilés verticalement, chacun suivant un crop de `docs/sources/da/`. Retours de Lucie du 13/12/2026 : elles portent désormais **tout** le texte, et non plus un extrait suivi d'un lien — `/infos-pratiques`, `/programme` et `/dress-code` ont été supprimées. Seule la section RSVP mène encore ailleurs, avec la section Photos.
+5. Sur les deux pages restantes (`/rsvp`, `/a-venir`), un lien de retour cohérent vers l'accueil est prévu (`BackToHome.astro`, posé par `PageLayout.astro`).
 
 ---
 
@@ -43,9 +43,6 @@ Les variables d'environnement passent par `astro:env` (schéma déclaré dans `e
 ```
 /                → page d'accueil : porte (mot de passe) + animation d'ouverture + 7 sections défilantes
 /rsvp            → formulaire de confirmation (lien depuis la section RSVP)
-/infos-pratiques → infos pratiques + liste d'hébergements à proximité (lien depuis la section Infos pratiques)
-/dress-code      → dress code (lien depuis la section Dress code)
-/programme       → programme du week-end (lien depuis la section Programme)
 /a-venir         → page d'attente pour les photos du mariage, publiées après coup (lien depuis la section Photos)
 ```
 
@@ -75,7 +72,7 @@ python scripts/prepare_assets.py
 
 ⚠️ `enveloppe-fermee.png` embarque aussi une **ombre portée claire incrustée** dans le PNG (15 % du visuel, beige). Elle passe pour une ombre sur fond blanc, mais devient un halo blanc sur le fond sombre de l'accueil. Le script la retire (seuillage du canal alpha, voir `ALPHA_CUTOFFS`) et `Envelope.astro` la remplace par une vraie ombre CSS sombre, qui reste correcte quel que soit le fond.
 
-⚠️ Les mariés sont **Lucie et Lucas** (LUcie + LUcas = LULU), pas « Ludo ». Le contenu "programme" et "invit" des anciennes formes vit maintenant dans les composants dédiés (`ProgrammeSection.astro`, page `/programme`, `Hero.astro`) ; "Infos pratiques" et "Dress code" ont depuis reçu leur texte définitif de Lucie, repris dans `docs/sources-lucie.md`.
+⚠️ Les mariés sont **Lucie et Lucas** (LUcie + LUcas = LULU), pas « Ludo ». Le contenu "programme" et "invit" des anciennes formes vit maintenant dans les composants dédiés (`ProgrammeSection.astro`, `Hero.astro`) ; "Infos pratiques" et "Dress code" ont depuis reçu leur texte définitif de Lucie, repris dans `docs/sources-lucie.md`.
 
 ### Poids des images : rien à faire à la main
 

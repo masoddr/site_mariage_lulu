@@ -82,9 +82,6 @@ src/
   pages/partials/lettre.astro    fragment protégé : les 7 sections, servi après
                                  le mot de passe (403 sans session valide)
   pages/rsvp.astro               formulaire de confirmation de présence
-  pages/infos-pratiques.astro    infos pratiques et hébergements
-  pages/programme.astro          déroulé du samedi et du dimanche
-  pages/dress-code.astro         dress code
   pages/a-venir.astro            page d'attente pour les photos
   pages/api/check-password.ts    POST — vérifie SITE_PASSWORD côté serveur
   pages/api/rsvp.ts              POST — enregistre le RSVP et envoie les mails
@@ -95,8 +92,12 @@ src/
 L'accueil n'est plus une lettre unique portant six formes cliquables : c'est
 une longue page qui défile, précédée de la porte (mot de passe) et d'une
 animation d'ouverture en trois mouvements qui dépose l'enveloppe dans le hero.
-Chacune des sept sections renvoie vers sa page de détail (sauf
-`DomaineVerdeBand`, purement illustrative). Voir devbook §1 et §2 pour le
+
+Depuis les retours de Lucie du 13/12/2026, **tout le contenu tient sur cette
+seule page** : les pages `/infos-pratiques`, `/programme` et `/dress-code` ont
+été supprimées et leurs textes repris en entier dans les sections
+correspondantes. Seules `/rsvp` et `/a-venir` restent des pages à part, parce
+qu'elles ne sont pas du contenu à lire. Voir devbook §1 et §2 pour le
 détail.
 
 ### Retraitement des visuels
@@ -150,8 +151,9 @@ Suit l'ordre du devbook §4.
 
 ### Décisions en attente
 
-- Les pages internes ne sont **pas** protégées par le mot de passe : seule
-  l'accueil l'est. À arbitrer si les URLs ne doivent pas être partageables.
+- Les pages internes (`/rsvp`, `/a-venir`) ne sont **pas** protégées par le
+  mot de passe : seule l'accueil l'est. À arbitrer si les URLs ne doivent pas
+  être partageables.
 - Le poids de la page déverrouillée (~443 Ko de HTML, dont ~390 Ko de SVG
   inliné, non mis en cache car `Cache-Control: private, no-store`) est un
   compromis assumé et non un oubli — raisonnement dans

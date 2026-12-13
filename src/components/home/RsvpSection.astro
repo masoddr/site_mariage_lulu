@@ -22,18 +22,27 @@ import ScriptTitle from '../da/ScriptTitle.astro';
 ---
 
 <section class="relative overflow-hidden bg-cream px-6 py-20">
-  {/* Golden rose corner, bottom-left, bleeding off the edge. */}
-  <div
-    aria-hidden="true"
-    class="pointer-events-none absolute -bottom-[4%] -left-[6%] w-[36%] opacity-80"
-  >
-    <CoinRoses />
-  </div>
+  {/*
+    `coin-roses.png` is not a corner ornament to be placed twice: it is the
+    whole floral wallpaper of `docs/sources/da/7-confirmez-presence.jpg` in
+    one piece — roses bottom-left, roses and foliage top-right, a clear
+    diagonal through the middle where the cartouche goes. Laying it out at
+    36% of the width in two corners shrank the entire backdrop into a corner
+    of the section, which is what Lucie saw. It is therefore mounted ONCE, as
+    the backdrop, with `object-cover` cropping rather than letterboxing it
+    when the section is a different shape from the 1596x2148 artwork.
 
-  {/* Golden rose corner, top-right, mirrored and bleeding off the edge. */}
+    Capped at 34rem and centred rather than spanning the full width: the
+    artwork is portrait (0.74), and `cover` across a 1265x649 desktop section
+    (1.95) would scale it until only a thin horizontal slice showed — and
+    that slice is the diagonal the artwork deliberately leaves EMPTY for the
+    cartouche, so the florals would have vanished on a laptop. Held to a
+    column a little wider than the 22rem cartouche, they frame it at every
+    width, which is what the crop does. On a phone the cap is inactive.
+  */}
   <div
     aria-hidden="true"
-    class="pointer-events-none absolute -right-[6%] -top-[4%] w-[30%] scale-x-[-1] opacity-80"
+    class="pointer-events-none absolute inset-y-0 left-1/2 w-[min(100%,34rem)] -translate-x-1/2 [&_img]:h-full [&_img]:w-full [&_img]:object-cover"
   >
     <CoinRoses />
   </div>
