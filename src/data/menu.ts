@@ -37,8 +37,8 @@ export const DESSERTS = [
  * what Lucie typed into his `Sauce` cell (E49) — and she cleared the
  * dropdown's validation on that one cell to do it, so the common card stayed
  * untouched and nothing here needs adding to it. Writing anything else back
- * would overwrite her own note; "sans fromage" in particular is his, not
- * decoration. `label` is the form's wording, so the guest is not shouted at
+ * would overwrite her own note; "sans fromage" in particular is a catering
+ * constraint, not decoration. `label` is the form's wording, so the guest is not shouted at
  * next to "Tartuffata".
  */
 const PERSONAL_SAUCES = {
@@ -51,9 +51,11 @@ const PERSONAL_SAUCES = {
 /**
  * Main courses offered to one named guest only, same idea.
  *
- * Emma is coeliac; "PATES SANS GLUTEN" is the wording Lucie already writes by
- * hand in that column (see `writeRsvpRow`), and that column is free text, so
- * this one needs nothing changed in the sheet.
+ * "PATES SANS GLUTEN" is the wording Lucie already has in that cell (see
+ * `writeRsvpRow`), and the cell carries no validation, so this one needs
+ * nothing changed in the sheet. Stored verbatim so her note is not
+ * overwritten — this is a catering constraint, and the reason for it is
+ * nobody's business here.
  */
 const PERSONAL_PLATS = {
   'Emma Godefroy': { value: 'pates-sans-gluten', label: 'Pâtes sans gluten' },
