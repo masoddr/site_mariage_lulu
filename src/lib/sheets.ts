@@ -13,7 +13,7 @@
  * dependency into a function whose whole job is two API calls.
  */
 
-import type { RsvpPayload } from '../types';
+import type { Plat, RsvpPayload } from '../types';
 
 /** Tab holding one row per guest. */
 const SHEET_TAB = 'fichier inscription';
@@ -37,6 +37,18 @@ const HEBERGEMENT_CELLS: Record<string, string> = {
   tente: 'TENTE SUR LE DOMAINE',
   exterieur: 'PAR SES PROPRES MOYENS',
   'camping-car': 'CAMPING CAR',
+};
+
+/**
+ * Sheet wording for the main course.
+ *
+ * That column is free text, not a dropdown, so "PATES SANS GLUTEN" — which
+ * Lucie already writes there by hand — needs nothing set up on her side.
+ */
+const PLAT_CELLS: Record<Plat, string> = {
+  pates: 'PATES',
+  gnocchis: 'GNOCCHIS',
+  'pates-sans-gluten': 'PATES SANS GLUTEN',
 };
 
 const TOKEN_ENDPOINT = 'https://oauth2.googleapis.com/token';
@@ -276,7 +288,7 @@ export async function writeRsvpRow(
     const presence = payload.attending ? 'OUI' : 'NON';
     const meal = payload.attending
       ? [
-          payload.plat === 'gnocchis' ? 'GNOCCHIS' : 'PATES',
+          PLAT_CELLS[payload.plat ?? 'pates'],
           payload.sauce ?? '',
           payload.dessert ?? '',
           payload.brunch ? 'OUI' : 'NON',

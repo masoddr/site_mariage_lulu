@@ -43,8 +43,12 @@ export type HebergementChoice = 'tente' | 'exterieur' | 'camping-car';
  *
  * The sauces and desserts that go with it live in `src/data/menu.ts`, copied
  * from the sheet's own dropdowns.
+ *
+ * `pates-sans-gluten` is not on the card: it is offered to the one guest
+ * `PERSONAL_PLATS` names and refused to everybody else, so it travels in this
+ * union but is gated by `personalPlatFor()` on both sides of the wire.
  */
-export type Plat = 'pates' | 'gnocchis';
+export type Plat = 'pates' | 'gnocchis' | 'pates-sans-gluten';
 
 /** Payload accepted by `POST /api/rsvp`. */
 export interface RsvpPayload {

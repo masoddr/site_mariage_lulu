@@ -6,19 +6,26 @@
  */
 
 import { findGuestByName } from '../data/guests';
-import { isDessert, isSauce } from '../data/menu';
+import { isDessert, isSauce, personalPlatFor } from '../data/menu';
 import type { HebergementChoice, HebergementReserved, Plat, RsvpPayload } from '../types';
 
 /** Upper bound on the free-text message, to keep a mail from becoming a novel. */
 const MAX_MESSAGE_LENGTH = 2000;
 
 const PLATS: readonly Plat[] = ['pates', 'gnocchis'];
+
+/** The courses this guest may choose: the card, plus their own if they have one. */
+function platsFor(guestName: string): readonly Plat[] {
+  const personal = personalPlatFor(guestName);
+  return personal ? [...PLATS, personal.value as Plat] : PLATS;
+}
 const HEBERGEMENT_CHOICES: readonly HebergementChoice[] = ['tente', 'exterieur', 'camping-car'];
 
 /** Human wording for each stored value, reused by the mails. */
 const PLAT_LABELS: Record<Plat, string> = {
   pates: 'Pâtes',
   gnocchis: 'Gnocchis',
+  'pates-sans-gluten': 'Pâtes sans gluten',
 };
 
 const HEBERGEMENT_LABELS: Record<HebergementReserved | HebergementChoice, string> = {
@@ -111,8 +118,11 @@ export function validateRsvp(body: unknown): RsvpValidation {
     };
   }
 
+  // Scoped to the guest, not to the card: a personal course is offered to the
+  // one person it was added for, and refused to anyone who hand-crafts a
+  // request with somebody else's name on it.
   const plat = readString(raw.plat) as Plat;
-  if (!PLATS.includes(plat)) {
+  if (!platsFor(guest.name).includes(plat)) {
     return fail('plat', 'Merci de choisir entre les pâtes et les gnocchis.');
   }
 
@@ -120,7 +130,7 @@ export function validateRsvp(body: unknown): RsvpValidation {
   // anything off the card has to be refused here rather than land as an
   // invalid value in Lucie's grid.
   const sauce = readString(raw.sauce);
-  if (!isSauce(sauce)) {
+  if (!isSauce(sauce, guest.name)) {
     return fail('sauce', 'Merci de choisir une sauce dans la liste.');
   }
 
