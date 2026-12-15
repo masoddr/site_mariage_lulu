@@ -1,9 +1,20 @@
 /**
  * Mails sent once an RSVP has been accepted.
  *
- * One of the two durable copies of an answer — the other being the spreadsheet
- * row written by `./sheets`. The route attempts both and only fails when
- * neither succeeded.
+ * ⚠️ DÉSACTIVÉ, décision de Massyl du 15/12/2026 : envoyer depuis
+ * `lemariagedeslulu.fr` demandait de vérifier le domaine chez Resend, donc de
+ * poser des enregistrements DNS à côté d'une messagerie IONOS déjà en place.
+ * Le jeu n'en valait pas la chandelle pour un accusé de réception que
+ * l'écran donne déjà.
+ *
+ * Rien n'est supprimé pour autant : sans `RESEND_API_KEY` ni `NOTIFY_EMAIL`,
+ * `sendRsvpMails` se contente d'un avertissement et rend `false`. Renseigner
+ * ces deux secrets dans Vercel suffit à tout rallumer — il faudra alors
+ * revoir `MAIL_FROM` ci-dessous, et les deux phrases qui dépendent de
+ * `result.mailed` dans `src/scripts/rsvp.ts` et `RsvpForm.astro`.
+ *
+ * Conséquence à connaître : la ligne du classeur écrite par `./sheets` est
+ * désormais la SEULE copie durable d'une réponse.
  */
 
 import { firstNameOf } from '../data/guests';

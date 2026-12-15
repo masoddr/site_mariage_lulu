@@ -59,8 +59,12 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
       placeholder="prenom@exemple.fr"
       class:list={['mt-2', fieldClass]}
     />
+    {/* Ne promet plus un accusé de réception par mail : l'envoi est
+        désactivé (voir `src/lib/notify.ts`). L'adresse reste demandée, et
+        reste utile — elle atterrit dans la colonne E-mail du classeur, d'où
+        Lucie peut recontacter qui elle veut. */}
     <p class="mt-2 text-sm text-forest/60">
-      Pour vous envoyer la confirmation de votre réponse.
+      Pour que nous puissions vous recontacter si besoin.
     </p>
   </div>
 

@@ -261,11 +261,14 @@ form?.addEventListener('submit', async (event) => {
       success.hidden = false;
     }
     if (successDetail) {
-      // A 200 means at least one durable copy was written, so the answer is
-      // safe either way; only the mail sentence changes.
+      // Les mails de confirmation sont désactivés (voir `src/lib/notify.ts`),
+      // donc `result.mailed` est toujours faux. L'ancien texte s'excusait
+      // alors d'un envoi « qui n'a pas pu partir » — une panne annoncée à
+      // chaque invité, pour un envoi qui n'est tout simplement plus prévu.
+      // La phrase de secours est conservée au cas où les mails reviendraient.
       successDetail.textContent = result.mailed
         ? 'Votre réponse est enregistrée, et un e-mail de confirmation vient de vous être envoyé.'
-        : 'Votre réponse est bien enregistrée. L’e-mail de confirmation, lui, n’a pas pu partir — ne vous inquiétez pas, nous avons bien reçu votre réponse.';
+        : 'Votre réponse est bien enregistrée. Les mariés l’ont reçue.';
     }
     success?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   } catch {
