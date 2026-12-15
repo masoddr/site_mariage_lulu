@@ -33,12 +33,20 @@ export const DESSERTS = [
  * else is to be tempted by it. Kept out of `SAUCES` so the public card is
  * unchanged — the form and `validateRsvp` both consult `saucesFor()` instead.
  *
- * ⚠️ `Bolognaise` must also exist in the data-validation dropdown of the
- * `Sauce` column, or Sheets flags his cell. See the file header.
+ * `value` is "BOLOGNAISE SANS FROMAGE" because that is, to the character,
+ * what Lucie typed into his `Sauce` cell (E49) — and she cleared the
+ * dropdown's validation on that one cell to do it, so the common card stayed
+ * untouched and nothing here needs adding to it. Writing anything else back
+ * would overwrite her own note; "sans fromage" in particular is his, not
+ * decoration. `label` is the form's wording, so the guest is not shouted at
+ * next to "Tartuffata".
  */
 const PERSONAL_SAUCES = {
-  'Jean-Baptiste Trinque': 'Bolognaise',
-} as const satisfies Record<string, string>;
+  'Jean-Baptiste Trinque': {
+    value: 'BOLOGNAISE SANS FROMAGE',
+    label: 'Bolognaise sans fromage',
+  },
+} as const satisfies Record<string, { value: string; label: string }>;
 
 /**
  * Main courses offered to one named guest only, same idea.
@@ -51,13 +59,24 @@ const PERSONAL_PLATS = {
   'Emma Godefroy': { value: 'pates-sans-gluten', label: 'Pâtes sans gluten' },
 } as const satisfies Record<string, { value: string; label: string }>;
 
-export type Sauce = (typeof SAUCES)[number] | (typeof PERSONAL_SAUCES)[keyof typeof PERSONAL_SAUCES];
+export type Sauce =
+  | (typeof SAUCES)[number]
+  | (typeof PERSONAL_SAUCES)[keyof typeof PERSONAL_SAUCES]['value'];
 export type Dessert = (typeof DESSERTS)[number];
+
+/** The extra sauce reserved for this guest, if they have one. */
+export function personalSauceFor(
+  guestName: string,
+): { value: string; label: string } | undefined {
+  return (PERSONAL_SAUCES as Record<string, { value: string; label: string } | undefined>)[
+    guestName
+  ];
+}
 
 /** The sauce card this guest sees: the common one, plus their own if any. */
 export function saucesFor(guestName: string): readonly Sauce[] {
-  const personal = (PERSONAL_SAUCES as Record<string, Sauce | undefined>)[guestName];
-  return personal ? [...SAUCES, personal] : SAUCES;
+  const personal = personalSauceFor(guestName);
+  return personal ? [...SAUCES, personal.value as Sauce] : SAUCES;
 }
 
 /** The extra main course reserved for this guest, if they have one. */
@@ -75,10 +94,10 @@ export function personalPlatFor(
  * A default, not a lock: both still appear as normal choices they can change.
  */
 export function defaultMenuFor(guestName: string): { sauce?: string; plat?: string } {
-  const sauce = (PERSONAL_SAUCES as Record<string, string | undefined>)[guestName];
+  const sauce = personalSauceFor(guestName);
   const plat = personalPlatFor(guestName);
   return {
-    ...(sauce ? { sauce } : {}),
+    ...(sauce ? { sauce: sauce.value } : {}),
     ...(plat ? { plat: plat.value } : {}),
   };
 }

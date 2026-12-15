@@ -1,6 +1,6 @@
 ---
 import { selectableGuests } from '../data/guests';
-import { DESSERTS, SAUCES, personalPlatFor, defaultMenuFor } from '../data/menu';
+import { DESSERTS, SAUCES, personalPlatFor, personalSauceFor, defaultMenuFor } from '../data/menu';
 
 /*
   Every guest's accommodation status rides along on its <option>, so switching
@@ -27,6 +27,7 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
       {
         selectableGuests.map((guest) => {
           const personalPlat = personalPlatFor(guest.name);
+          const personalSauce = personalSauceFor(guest.name);
           const defaults = defaultMenuFor(guest.name);
           return (
             <option
@@ -37,6 +38,7 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
               data-plat-perso-label={personalPlat?.label}
               data-default-plat={defaults.plat}
               data-default-sauce={defaults.sauce}
+              data-default-sauce-label={personalSauce?.label}
             >
               {guest.name}
             </option>

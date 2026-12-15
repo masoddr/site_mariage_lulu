@@ -140,8 +140,11 @@ function syncPersonalMenu(): void {
     if (sauce) {
       const extra = document.createElement('option');
       extra.dataset.perso = '';
+      // Value and wording differ on purpose: the value is the exact string
+      // Lucie typed in the sheet and the row has to be written back with, the
+      // label is what reads properly in a list of sauces.
       extra.value = sauce;
-      extra.textContent = sauce;
+      extra.textContent = option?.dataset.defaultSauceLabel ?? sauce;
       sauceSelect.append(extra);
       sauceSelect.value = sauce;
     }
