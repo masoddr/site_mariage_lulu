@@ -41,7 +41,11 @@ const blocks = [
   },
   {
     // Same mail, §Où dormir ? — moved here from the deleted /infos-pratiques.
-    heading: 'Où dormir ?',
+    // "Se loger" et pas "Où dormir ?" : Billa Mount ne contient aucune
+    // lettre accentuée (vérifié dans la cmap du .woff — 149 caractères, pas
+    // un seul accent), donc le "ù" serait tombé en Times au milieu du mot.
+    // Reformulé plutôt qu'écrit "Ou dormir ?", qui aurait été une faute.
+    heading: 'Se loger',
     paragraphs: [
       "Le domaine est niché au cœur d'une forêt, et vous pourrez tout à fait planter votre tente sur place pour profiter de la soirée sans vous soucier du retour. Si l'option camping vous tente, pensez simplement à apporter votre matériel !",
       "Pour ceux qui préfèrent un peu plus de confort, un hôtel se trouve à environ 15 minutes en voiture : Hôtel Eurocentre — Castelnau-d'Estrétefonds.",
@@ -52,7 +56,7 @@ const blocks = [
     // Lucie's retours du 13/12/2026, verbatim.
     heading: 'Liste de mariage',
     paragraphs: [
-      "Nous ne ferons pas de listes de mariage, nous avons déjà tout ce dont nous avons besoin. Une urne sera mise à disposition sur place si vous souhaitez participer à l'organisation de notre voyage de noces.",
+      "Nous ne ferons pas de liste de mariage, nous avons déjà tout ce dont nous avons besoin. Une urne sera mise à disposition sur place si vous souhaitez participer à l'organisation de notre voyage de noces.",
     ],
   },
 ];

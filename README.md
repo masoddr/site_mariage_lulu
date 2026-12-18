@@ -132,7 +132,12 @@ Suit l'ordre du devbook §4.
 - [x] 4. Route `/api/check-password` + déverrouillage côté client
 - [x] 5. Timeline GSAP de la séquence d'ouverture (3 mouvements)
 - [x] 6. Contenu des pages Infos pratiques, Programme, Dress code, À venir
-- [ ] 7. Formulaire RSVP + `/api/rsvp` + Resend + stockage
+- [x] 7. Formulaire RSVP + `/api/rsvp` + stockage Google Sheet.
+      **Les mails de confirmation sont désactivés** (décision du 15/12/2026) :
+      ils demandaient de vérifier un domaine chez Resend à côté de la
+      messagerie IONOS existante. Le code reste en place et dormant dans
+      `src/lib/notify.ts` — renseigner `RESEND_API_KEY` et `NOTIFY_EMAIL`
+      dans Vercel suffit à tout rallumer.
 - [ ] 8. Tests responsive (version allégée de l'animation sur mobile)
 - [ ] 9. Achat et configuration DNS du domaine sur Vercel
 

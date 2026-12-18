@@ -24,11 +24,15 @@ function json(body: unknown, status: number): Response {
 /**
  * Handle an RSVP submission: validate, then store it durably.
  *
- * There are two durable copies — a spreadsheet row and a notification mail —
- * and they are attempted together rather than in sequence, since neither
- * depends on the other. One of the two succeeding is enough to answer the
- * guest. If both fail the answer really is lost, and saying "merci, c'est
- * noté" would be a lie, so the route fails loudly instead.
+ * Le code prévoit deux copies durables — une ligne de tableur et un mail de
+ * notification — tentées ensemble puisque aucune ne dépend de l'autre. L'une
+ * des deux qui aboutit suffit à répondre à l'invité ; si les deux échouent la
+ * réponse est vraiment perdue, et dire « merci, c'est noté » serait un
+ * mensonge, donc la route échoue franchement.
+ *
+ * ⚠️ Les mails étant désactivés (voir `../../lib/notify`), `mailed` vaut
+ * toujours `false` : dans les faits il ne reste qu'une copie, le tableur. Si
+ * l'API Google tombe, la réponse est perdue et l'invité en est averti.
  */
 export const POST: APIRoute = async ({ request }) => {
   let body: unknown;

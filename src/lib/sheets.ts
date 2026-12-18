@@ -13,6 +13,7 @@
  * dependency into a function whose whole job is two API calls.
  */
 
+import { findGuestByName } from '../data/guests';
 import type { Plat, RsvpPayload } from '../types';
 
 /** Tab holding one row per guest. */
@@ -37,6 +38,28 @@ const HEBERGEMENT_CELLS: Record<string, string> = {
   tente: 'TENTE SUR LE DOMAINE',
   exterieur: 'PAR SES PROPRES MOYENS',
   'camping-car': 'CAMPING CAR',
+};
+
+/**
+ * Libellés de la colonne C « Logement », pour les invités qui choisissent.
+ *
+ * Cette colonne n'est PAS du texte libre : elle porte une liste déroulante en
+ * pastilles colorées dont les trois valeurs sont reprises ici au caractère
+ * près — espace finale de « Je prends ma tente » comprise, elle est dans le
+ * classeur. Écrire autre chose (« TENTE SUR LE DOMAINE », par exemple)
+ * marquerait la cellule comme invalide et ferait sauter la pastille.
+ *
+ * `camping-car` n'y figure pas : la liste de Lucie ne propose pas ce cas pour
+ * un invité sans couchage réservé. Plutôt que d'inventer une quatrième valeur
+ * qui casserait sa liste, on laisse alors la colonne C tranquille — la
+ * réponse reste lisible dans la colonne J « Hébergement souhaité ».
+ *
+ * ⚠️ Ces trois chaînes doivent rester synchronisées avec la liste déroulante
+ * du classeur, exactement comme `SAUCES` et `DESSERTS` dans `../data/menu`.
+ */
+const LOGEMENT_CHIPS: Record<string, string> = {
+  tente: 'Je prends ma tente ',
+  exterieur: 'Je me débrouille',
 };
 
 /**
@@ -304,6 +327,22 @@ export async function writeRsvpRow(
       literal(payload.message ?? ''),
     ];
 
+    /*
+      La colonne C « Logement » est celle que Lucie lit — c'est elle qui porte
+      déjà HOTEL OFFERT / DOMAINE VERDE / CAMPING CAR. Le site, lui, n'écrivait
+      que dans sa propre colonne J « Hébergement souhaité », ajoutée à droite :
+      la réponse était bien enregistrée mais pas là où on la cherchait, et elle
+      a fini retapée à la main (constaté sur la réponse de test du 15/12).
+
+      On remplit donc aussi la C — mais UNIQUEMENT pour les invités dont le
+      classeur ne dit rien (`libre`). Pour les autres, cette cellule porte le
+      texte de Lucie, et c'est elle qui fait foi : l'écraser reviendrait à
+      laisser un invité réécrire ce que les mariés ont réservé pour lui.
+    */
+    const choosesOwnLodging =
+      payload.attending && findGuestByName(payload.guestName)?.hebergement === 'libre';
+    const chip = LOGEMENT_CHIPS[payload.hebergement ?? ''];
+
     await callSheets(config, token, '/values:batchUpdate', {
       method: 'POST',
       body: JSON.stringify({
@@ -311,6 +350,9 @@ export async function writeRsvpRow(
         data: [
           { range: `${SHEET_TAB}!H2:K2`, values: [EXTRA_HEADERS] },
           { range: `${SHEET_TAB}!B${row}`, values: [[presence]] },
+          ...(choosesOwnLodging && chip
+            ? [{ range: `${SHEET_TAB}!C${row}`, values: [[chip]] }]
+            : []),
           { range: `${SHEET_TAB}!D${row}:G${row}`, values: [meal] },
           { range: `${SHEET_TAB}!H${row}:K${row}`, values: [tracking] },
         ],
