@@ -148,7 +148,15 @@ const labelClass = 'block text-xs uppercase tracking-[0.2em] text-forest/70';
 
     <div class="mt-8">
       <label for="rsvp-hebergement" class={labelClass}>Votre hébergement</label>
-      <select id="rsvp-hebergement" name="hebergement" class:list={['mt-2', fieldClass]}>
+      {/*
+        `required` : sans lui, le champ se soumettait vide et c'est le serveur
+        qui refusait — l'invité se prenait un message d'erreur après coup au
+        lieu d'être arrêté sur place. Sans danger pour ceux dont le couchage
+        est déjà réservé : leur champ est `disabled`, et un champ désactivé
+        est exclu de la validation du navigateur, tout comme le bloc entier
+        quand on répond « Je ne pourrai pas ».
+      */}
+      <select id="rsvp-hebergement" name="hebergement" required class:list={['mt-2', fieldClass]}>
         <option value="" selected disabled>Choisissez…</option>
         <option value="tente">Je plante ma tente sur le domaine</option>
         <option value="camping-car">Je viens en camping-car</option>
